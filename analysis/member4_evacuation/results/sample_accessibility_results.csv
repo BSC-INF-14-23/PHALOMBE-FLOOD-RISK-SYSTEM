@@ -1,0 +1,8 @@
+feature_id,feature_name,nearest_road_id,nearest_road_name,distance_to_road_m,access_screening,feature_type,data_status
+S001,Sample Settlement A,R002,Sample Access Road A,0.0,Within illustrative 500m threshold,Settlement,SYNTHETIC
+S002,Sample Settlement B,R001,Sample Main Road,447.21,Within illustrative 500m threshold,Settlement,SYNTHETIC
+S003,Sample Settlement C,R003,Sample Access Road B,0.0,Within illustrative 500m threshold,Settlement,SYNTHETIC
+S004,Sample Settlement D,R001,Sample Main Road,588.35,Beyond illustrative 500m threshold,Settlement,SYNTHETIC
+C001,Sample Centre A,R001,Sample Main Road,894.43,Beyond illustrative 500m threshold,Evacuation Centre,SYNTHETIC
+C002,Sample Centre B,R001,Sample Main Road,294.17,Within illustrative 500m threshold,Evacuation Centre,SYNTHETIC
+C003,Sample Centre C,R002,Sample Access Road A,1118.03,Beyond illustrative 500m threshold,Evacuation Centre,SYNTHETIC

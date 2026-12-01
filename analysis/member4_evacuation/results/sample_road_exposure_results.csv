@@ -1,0 +1,7 @@
+sample_id,road_name,road_type,data_status,source,flood_zone_id,zone_name,flood_risk_level,flood_exposure_status
+R001,Sample Main Road,Primary,SYNTHETIC,SYNTHETIC DEMONSTRATION DATA - NOT REAL PHALOMBE DATA,F001,Sample High Risk Zone,High,Intersects mapped sample flood zone
+R001,Sample Main Road,Primary,SYNTHETIC,SYNTHETIC DEMONSTRATION DATA - NOT REAL PHALOMBE DATA,F002,Sample Medium Risk Zone,Medium,Intersects mapped sample flood zone
+R002,Sample Access Road A,Secondary,SYNTHETIC,SYNTHETIC DEMONSTRATION DATA - NOT REAL PHALOMBE DATA,F001,Sample High Risk Zone,High,Intersects mapped sample flood zone
+R002,Sample Access Road A,Secondary,SYNTHETIC,SYNTHETIC DEMONSTRATION DATA - NOT REAL PHALOMBE DATA,F002,Sample Medium Risk Zone,Medium,Intersects mapped sample flood zone
+R003,Sample Access Road B,Secondary,SYNTHETIC,SYNTHETIC DEMONSTRATION DATA - NOT REAL PHALOMBE DATA,F003,Sample Low Risk Zone,Low,Intersects mapped sample flood zone
+R003,Sample Access Road B,Secondary,SYNTHETIC,SYNTHETIC DEMONSTRATION DATA - NOT REAL PHALOMBE DATA,F002,Sample Medium Risk Zone,Medium,Intersects mapped sample flood zone

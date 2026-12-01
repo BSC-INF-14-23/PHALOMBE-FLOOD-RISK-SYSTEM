@@ -1,0 +1,13 @@
+numpy
+scipy
+pandas
+rasterio
+geopandas>=0.14
+shapely>=2.0
+pyproj
+pyogrio
+requests
+matplotlib
+mapclassify
+whitebox
+affine

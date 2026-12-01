@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evacuation Planning | Phalombe Flood Risk &amp; Evacuation Support</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* ===== Design tokens ===== */
+:root {
+  --bg: #F5F7FA; --surface: #FFFFFF; --border: #DDE2EA; --input-border: #C3CBD8;
+  --text: #14213D; --text-2: #5B6478; --text-nav: #3E4658;
+  --blue: #1D5FD1; --blue-light: #E8F0FD;
+  --red: #D93025; --orange: #F28C28; --green: #2E9E5B;
+  --radius: 8px;
+}
+
+/* ===== Base ===== */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; color: var(--text); background: var(--bg); }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* ===== App shell ===== */
+.app { display: flex; flex-direction: column; height: 100vh; min-height: 680px; }
+.topbar { height: 56px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.icon-btn { background: none; border: 0; padding: 4px; display: flex; color: var(--text); border-radius: 6px; }
+.icon-btn:hover { background: var(--bg); }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand svg { flex: none; }
+.brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.app-name { font-weight: 700; font-size: 16px; color: var(--blue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-sub { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.demo-badge { margin-left: auto; flex: none; background: #FFF1E0; color: #8A4B00; font-weight: 600; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+.body-row { flex: 1; display: flex; min-height: 0; }
+.sidebar { width: 200px; flex: none; background: var(--surface); border-right: 1px solid var(--border); padding: 12px; transition: width .2s ease; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; }
+.nav-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 4px; border: 0; border-radius: var(--radius); background: transparent; color: var(--text-nav); font-weight: 500; text-align: left; white-space: nowrap; overflow: hidden; }
+.nav-item:hover { background: var(--bg); }
+.nav-item.active { background: var(--blue-light); color: var(--blue); font-weight: 600; }
+.nav-item svg { flex: none; }
+.nav-spacer { flex: 1; }
+.nav-bottom { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
+.sidebar.collapsed { width: 64px; }
+.sidebar.collapsed .nav-item span { display: none; }
+.main { flex: 1; min-width: 0; padding: 16px; display: flex; gap: 12px; overflow: auto; }
+.footer { height: 28px; flex: none; display: flex; align-items: center; padding: 0 16px; background: var(--surface); border-top: 1px solid var(--border); font-size: 12px; color: var(--text-2); }
+
+/* ===== Components ===== */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+.card-title { font-weight: 600; font-size: 14px; margin: 0 0 8px; }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.badge-verified { background: #E3F4EA; color: #1E6B3F; }
+.badge-verify { background: #E8F0FD; color: #1D5FD1; }
+.badge-exposed { background: #FDE8E6; color: #A5221A; }
+.btn { width: 100%; height: 38px; padding: 0 16px; border-radius: var(--radius); font-weight: 600; border: 1px solid var(--blue); background: var(--blue); color: #fff; }
+.btn:hover { background: #1850B0; }
+.field { width: 100%; height: 36px; border: 1px solid var(--input-border); border-radius: var(--radius); background: #fff; color: var(--text); padding: 0 8px; }
+.label { font-size: 12px; color: var(--text-2); }
+.info-row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid #EEF1F6; }
+.info-row span:first-child { color: var(--text-2); }
+.info-row span:last-child { font-weight: 500; text-align: right; }
+
+/* ===== Planning page ===== */
+.plan-col { width: 300px; flex: none; display: flex; flex-direction: column; gap: 10px; align-self: stretch; overflow-y: auto; }
+.plan-col .divider { border-top: 1px solid #EEF1F6; padding-top: 10px; margin-top: 4px; }
+.plan-title { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+.centre-name { font-weight: 600; }
+.centre-badge { margin: 6px 0; }
+.right-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.map-frame { flex: 1; position: relative; min-height: 300px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: #E6ECE4; }
+.map-frame svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-note { position: absolute; right: 8px; bottom: 8px; background: rgba(255,255,255,.92); padding: 3px 8px; border-radius: 4px; font-size: 11px; color: var(--text-2); }
+.map-ctrl { position: absolute; top: 10px; left: 10px; z-index: 5; }
+.ctrl-group { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+.ctrl-btn { width: 34px; height: 34px; background: #fff; border: 0; display: flex; align-items: center; justify-content: center; color: var(--text); }
+.ctrl-btn + .ctrl-btn { border-top: 1px solid var(--border); }
+.ctrl-btn:hover { background: var(--bg); }
+.scale { position: absolute; left: 10px; bottom: 8px; font-size: 11px; color: var(--text); background: rgba(255,255,255,.92); padding: 2px 6px; border-radius: 4px; display: flex; flex-direction: column; gap: 2px; }
+.scale i { display: block; width: 60px; height: 5px; border: 2px solid var(--text); border-top: 0; }
+
+.info-row-cards { display: flex; gap: 12px; }
+.distance-card { flex: 1; }
+.access-card { flex: 1.5; }
+.distance-value { font-size: 26px; font-weight: 700; color: var(--text-2); }
+.distance-value.has-value { color: var(--text); }
+.distance-note { font-size: 12px; color: var(--text-2); margin-top: 4px; line-height: 1.4; }
+.access-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #EEF1F6; }
+.access-row:last-child { border-bottom: 0; }
+.access-row span:first-child { color: var(--text-2); }
+.warning { background: #FFF1E0; color: #8A4B00; border-radius: var(--radius); padding: 10px 14px; font-size: 13px; }
+.warning.flash { outline: 2px solid var(--orange); }
+
+dialog { border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; max-width: 460px; color: var(--text); }
+dialog::backdrop { background: rgba(20,33,61,.35); }
+dialog h2 { margin: 0 0 8px; font-size: 16px; }
+dialog p { margin: 0 0 10px; color: var(--text-2); line-height: 1.5; }
+dialog .btn { width: auto; padding: 0 20px; }
+
+.toast { position: fixed; left: 50%; bottom: 44px; transform: translateX(-50%); background: var(--text); color: #fff; padding: 10px 16px; border-radius: var(--radius); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+.toast.show { opacity: 1; }
+
+/* ===== Responsive ===== */
+@media (max-width: 900px) {
+  .main { flex-direction: column; }
+  .plan-col { width: 100%; }
+  .info-row-cards { flex-direction: column; }
+}
+@media (max-width: 680px) { .app-name { font-size: 14px; } .app-sub { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sidebar, .toast { transition: none; } }
+
+/* ===== SHARED SHELL (identical on all four pages) ===== */
+:root { --topbar-h: 52px; }
+html, body { height: auto; margin: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; color: var(--text); background: var(--bg); }
+.app { display: flex; flex-direction: column; height: auto; min-height: 100vh; padding-top: var(--topbar-h); }
+.topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 2000; height: var(--topbar-h); flex: none; display: flex; align-items: center; gap: 14px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.icon-btn { background: none; border: 0; padding: 6px; display: flex; color: var(--text); border-radius: 6px; }
+.icon-btn:hover { background: var(--bg); }
+.brand { display: block; min-width: 0; line-height: 1.2; }
+.app-name { display: block; font-weight: 700; font-size: 16px; color: var(--blue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-sub { display: block; font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.demo-badge { margin-left: auto; flex: none; background: #FFF1E0; color: #8A4B00; font-weight: 600; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+.body-row { flex: 1; display: flex; align-items: stretch; min-width: 0; min-height: auto; }
+.side-wrap { flex: none; width: 212px; transition: width .2s ease; }
+.sidebar { position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); width: 100%; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--border); padding: 12px; transition: none; }
+.nav-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; margin-bottom: 4px; border: 0; border-radius: var(--radius); background: none; color: var(--text-nav); font: inherit; font-weight: 500; text-align: left; text-decoration: none; white-space: nowrap; overflow: hidden; cursor: pointer; }
+.nav-item:hover { background: var(--bg); }
+.nav-item.active { background: var(--blue-light); color: var(--blue); font-weight: 600; }
+.nav-item svg { flex: none; }
+.nav-about { margin-top: auto; margin-bottom: 0; border-top: 1px solid var(--border); padding-top: 14px; border-radius: 0; }
+.rail .side-wrap { width: 64px; }
+.rail .nav-item span { display: none; }
+.rail.menu-open .sidebar { position: fixed; top: var(--topbar-h); left: 0; width: 230px; z-index: 1500; box-shadow: 6px 0 24px rgba(20,33,61,.18); }
+.rail.menu-open .nav-item span { display: inline; }
+.scrim { display: none; position: fixed; inset: var(--topbar-h) 0 0 0; z-index: 1400; background: rgba(20,33,61,.35); }
+.rail.menu-open .scrim { display: block; }
+.main { flex: 1; min-width: 0; padding: 16px; }
+.footer { height: 28px; flex: none; display: flex; align-items: center; padding: 0 16px; background: var(--surface); border-top: 1px solid var(--border); font-size: 12px; color: var(--text-2); }
+.toast { z-index: 2100; }
+/* map control icons must not be stretched by the map-frame svg rule */
+.map-frame .ctrl-btn svg { position: static; inset: auto; width: 16px; height: 16px; }
+@media (max-width: 680px) { .app-name { font-size: 14px; } .app-sub { display: none; } }
+
+/* planning page: page scrolls normally, columns sit side by side */
+.main { display: flex; gap: 12px; align-items: flex-start; overflow: visible; }
+.plan-col { align-self: flex-start; overflow: visible; }
+.map-frame { flex: none; height: max(380px, calc(100vh - 330px)); }
+@media (max-width: 900px) { .main { flex-direction: column; align-items: stretch; } .map-frame { height: 60vh; min-height: 320px; } }
+</style>
+
+<link rel="stylesheet" href="assets/leaflet/leaflet.css">
+<style>
+#planning-leaflet { position:absolute; inset:0; width:100%; height:100%; z-index:1; background:#e8edf0; }
+#planning-map .map-ctrl { z-index:700; }
+#planning-map .map-note { z-index:650; max-width:75%; }
+#planning-map .leaflet-control-layers { font-size:12px; }
+#planning-map .leaflet-popup-content { line-height:1.5; }
+#planning-map .leaflet-container { font-family:inherit; }
+</style>
+
+<style>
+
+/* Evacuation Planning ONLY: compact icon-only sidebar */
+#app.rail .side-wrap {
+    width: 64px;
+}
+#app.rail .sidebar {
+    width: 64px;
+    padding: 12px 8px;
+}
+#app.rail .nav-item {
+    width: 46px;
+    height: 44px;
+    padding: 0;
+    margin: 0 auto 7px;
+    justify-content: center;
+    gap: 0;
+}
+#app.rail .nav-item span {
+    display: none;
+}
+#app.rail .nav-item svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+}
+#app.rail.menu-open .side-wrap {
+    width: 64px;
+}
+#app.rail.menu-open .sidebar {
+    width: 230px;
+}
+#app.rail.menu-open .nav-item {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 10px 12px;
+    gap: 10px;
+}
+#app.rail.menu-open .nav-item span {
+    display: inline;
+}
+
+</style>
+</head>
+<body>
+<div class="app rail" id="app">
+
+  <header class="topbar">
+    <button class="icon-btn" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+    </button>
+    <div class="brand">
+      <span class="app-name">Phalombe Flood Risk &amp; Evacuation Support</span>
+      <span class="app-sub">Phalombe District, Malawi</span>
+    </div>
+    <span class="demo-badge" title="Demonstration data, not real Phalombe records">DEMO DATA</span>
+  </header>
+
+  <div class="body-row">
+    <div class="side-wrap">
+      <nav class="sidebar" id="sidebar" aria-label="Main navigation">
+        <a class="nav-item" href="index.html" title="Dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"></path></svg>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-item" href="flood-map.html" title="Flood Risk Map">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"></path></svg>
+          <span>Flood Risk Map</span>
+        </a>
+        <a class="nav-item" href="evacuation-centres.html" title="Evacuation Centres">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"></path></svg>
+          <span>Evacuation Centres</span>
+        </a>
+        <a class="nav-item active" href="evacuation-planning.html" title="Evacuation Planning" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          <span>Evacuation Planning</span>
+        </a>
+        <button class="nav-item nav-about" id="about-btn" type="button" title="About the data">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+          <span>About the data</span>
+        </button>
+      </nav>
+    </div>
+    <div class="scrim" id="scrim"></div>
+
+    <main class="main">
+      <!-- Left column: planning form + selected centre -->
+      <section class="card plan-col" aria-label="Plan an evacuation">
+        <h1 class="plan-title">Plan an evacuation</h1>
+        <label class="label" for="start-select">Starting settlement</label>
+        <select class="field" id="start-select"></select>
+        <label class="label" for="dest-select">Destination Traditional Authority (centroid preview)</label>
+        <select class="field" id="dest-select"></select>
+        <button class="btn" id="find-route">Find evacuation route</button>
+
+        <div class="divider">
+          <h2 class="card-title">Destination context</h2>
+          <div id="centre-details"></div>
+        </div>
+      </section>
+
+      <!-- Right column: map, info cards, notice -->
+      <div class="right-col">
+        <!-- Map: sample image now, replace with Leaflet later -->
+        <div class="map-frame" id="planning-map" role="group" aria-label="Sample map showing the selected start and destination">
+          <div id="planning-leaflet" aria-label="Interactive Phalombe evacuation planning map"></div>
+          <div class="map-ctrl">
+            <div class="ctrl-group">
+              <button class="ctrl-btn" id="zoom-in" type="button" aria-label="Zoom in">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+              </button>
+              <button class="ctrl-btn" id="zoom-out" type="button" aria-label="Zoom out">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div class="scale" aria-hidden="true"><i></i>10 km</div>
+          <div class="map-note">Real GIS reference layers | Sample evacuation locations are unverified</div>
+        </div>
+
+        <div class="info-row-cards">
+          <section class="card distance-card" aria-label="Estimated route distance">
+            <h2 class="card-title">Estimated route distance</h2>
+            <div class="distance-value" id="distance">&mdash; km</div>
+            <div class="distance-note" id="distance-note">Choose a starting settlement, then click "Find evacuation route".</div>
+          </section>
+          <section class="card access-card" aria-label="Route accessibility">
+            <h2 class="card-title">Route accessibility</h2>
+            <div class="access-row"><span>Road-network route</span><span>Pending</span></div>
+            <div class="access-row"><span>Route crosses flood-risk area</span><span>Pending</span></div>
+            <div class="access-row"><span>Destination in flood-risk zone</span><span id="dest-zone">Pending</span></div>
+          </section>
+        </div>
+
+        <div class="warning" id="warning" role="note">Route analysis requires the backend, which is not yet connected.</div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">University prototype, decision-support only, not for live emergency use.</footer>
+</div>
+
+<dialog id="about-dialog" aria-labelledby="about-title">
+  <h2 id="about-title">About the data</h2>
+  <p>Everything on this page is made-up demonstration data. Settlements, centres and distances are placeholders, not real Phalombe records.</p>
+  <p>Distances here are straight-line previews on a sample picture. Real road routes and flood-crossing checks need the backend, which is not yet connected.</p>
+  <button class="btn" id="about-close" type="button">Close</button>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+
+<script src="assets/leaflet/leaflet.js"></script>
+<script>
+/* ===== Real GIS evacuation planning ===== */
+const API = "/api";
+const state = {
+  settlements: [],
+  centres: [],
+  selectedStart: null,
+  selectedCentre: null,
+  map: null,
+  startMarker: null,
+  centreMarker: null,
+  routeLine: null,
+  hazardLayer: null,
+  settlementLayer: null,
+  centreLayer: null
+};
+
+const $ = id => document.getElementById(id);
+
+function notify(message) {
+  const toast = $("toast");
+  if (toast) {
+    toast.textContent = message;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 3500);
+  } else {
+    console.info(message);
+  }
+}
+
+async function getJSON(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url} returned ${response.status}`);
+  return response.json();
+}
+
+function haversine(a, b) {
+  const rad = n => n * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLon = rad(b.lng - a.lng);
+  const x = Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) *
+    Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+}
+
+function featurePoint(feature) {
+  const c = feature?.geometry?.coordinates;
+  if (!c || feature.geometry.type !== "Point") return null;
+  const lng = Number(c[0]), lat = Number(c[1]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  return { lat, lng };
+}
+
+function riskColour(value) {
+  const v = String(value || "").toLowerCase();
+  if (v.includes("medium")) return "#ed8b24";
+  if (v.includes("low")) return "#299b69";
+  if (v.includes("negligible")) return "#75a9d1";
+  if (v.includes("high")) return "#d93025";
+  return "#89939e";
+}
+
+function initMap() {
+  if (!window.L) throw new Error("Leaflet did not load. Check your internet connection.");
+
+  state.map = L.map("planning-leaflet", {
+    zoomControl: false,
+    preferCanvas: true
+  }).setView([-15.82, 35.62], 10);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(state.map);
+
+  const overlays = {};
+
+  const addGeoLayer = async (name, label, style, visible = false) => {
+    try {
+      const data = await getJSON(`${API}/gis/${name}`);
+      const layer = L.geoJSON(data, {
+        renderer: L.canvas({padding:0.2}),
+        style: style || {
+          color: "#718096",
+          weight: 1,
+          fillOpacity: 0.08
+        },
+        onEachFeature: (feature, item) => {
+          const p = feature.properties || {};
+          const title = p.name || p.adm3_name || p.TA || p.susceptibility || label;
+          const risk = p.flood_risk || p.risk_level || p.susceptibility || "";
+          item.bindPopup(
+            `<strong>${String(title)}</strong>` +
+            (risk ? `<br>Class: ${String(risk)}` : "")
+          );
+        }
+      });
+      overlays[label] = layer;
+      if (visible) layer.addTo(state.map);
+      return layer;
+    } catch (error) {
+      console.warn(`Could not load ${label}:`, error);
+      return null;
+    }
+  };
+
+  return (async () => {
+    await addGeoLayer("susceptibility-zones", "Modelled susceptibility (30 m)", feature => {
+      const p = feature.properties || {}, colors = {High:"#d73027",Medium:"#fc8d59",Low:"#fee08b"}, c = colors[p.susceptibility] || "#9aa3b2";
+      return {color:c,weight:0.35,fillColor:c,fillOpacity:0.34};
+    }, true);
+
+    await addGeoLayer("boundary", "Phalombe boundary", {
+      color: "#263b53", weight: 3, fillOpacity: 0.015
+    }, true);
+
+    await addGeoLayer("administrative-areas", "Administrative areas", {
+      color: "#8392a5", weight: 1.2, fillOpacity: 0.025, dashArray: "5 4"
+    }, true);
+
+    await addGeoLayer("flood-risk", "DCCMS flood-risk reference", feature => {
+      const p = feature.properties || {};
+      const colour = riskColour(p.flood_risk || p.risk_level || p.classification);
+      return { color: colour, weight: 1.5, fillColor: colour, fillOpacity: 0.08 };
+    }, true);
+
+    await addGeoLayer("roads", "Road network", {
+      color: "#b18b53", weight: 1.1, opacity: 0.7
+    }, false);
+
+    await addGeoLayer("waterways", "Waterways", {
+      color: "#3998c7", weight: 1.5, opacity: 0.8
+    }, true);
+
+    await addGeoLayer("water-bodies", "Water bodies", {
+      color: "#278bb7", weight: 1.2, fillColor: "#70c4e6", fillOpacity: 0.35
+    }, true);
+
+    state.settlementLayer = L.layerGroup().addTo(state.map);
+    state.centreLayer = L.layerGroup().addTo(state.map);
+
+    if (Object.keys(overlays).length) {
+      L.control.layers(null, overlays, { collapsed: true }).addTo(state.map);
+    }
+  })();
+}
+
+function loadSettlements(geojson) {
+  const features = (geojson.features || []).filter(f => featurePoint(f));
+  state.settlements = features.map((feature, index) => {
+    const p = feature.properties || {};
+    return {
+      id: String(p.osm_id || index),
+      name: p.name || `Unnamed settlement ${index + 1}`,
+      ta: p.adm3_name || "Traditional Authority not recorded",
+      risk: p.flood_risk || "Unknown",
+      point: featurePoint(feature),
+      properties: p
+    };
+  });
+
+  const select = $("start-select");
+  if (select) {
+    select.innerHTML = state.settlements.map(s =>
+      `<option value="${s.id}">${escapeHTML(s.name)} — ${escapeHTML(s.ta)}</option>`
+    ).join("");
+  }
+
+  state.settlementLayer.clearLayers();
+  state.settlements.forEach(s => {
+    L.circleMarker([s.point.lat, s.point.lng], {
+      radius: 4,
+      color: "#ffffff",
+      weight: 1,
+      fillColor: "#2463a6",
+      fillOpacity: 0.9
+    }).bindPopup(
+      `<strong>${escapeHTML(s.name)}</strong><br>` +
+      `${escapeHTML(s.ta)}<br>` +
+      `Traditional Authority flood-risk reference: ${escapeHTML(s.risk)}<br>` +
+      `<small>This is not a settlement-level flood prediction.</small>`
+    ).addTo(state.settlementLayer);
+  });
+
+  if (state.settlements.length) {
+    state.selectedStart = state.settlements[0];
+    if (select) select.value = state.selectedStart.id;
+  }
+}
+
+function loadCentres(response) {
+  state.centres = (response.data || []).map(c => ({
+    id: String(c.centre_id),
+    name: c.centre_name,
+    type: c.centre_type || "Unspecified",
+    lat: Number(c.latitude),
+    lng: Number(c.longitude),
+    status: c.verification_status || "Requires verification",
+      source: c.source || "Administrative boundary centroid"
+  })).filter(c => Number.isFinite(c.lat) && Number.isFinite(c.lng));
+
+  const select = $("dest-select");
+  if (select) {
+    select.innerHTML =
+        state.centres.map(c =>
+        `<option value="${c.id}">${escapeHTML(c.name)} — TA centroid preview</option>`
+      ).join("");
+    if (state.centres.length) select.value = state.centres[0].id;
+  }
+
+  state.centreLayer.clearLayers();
+  state.centres.forEach(c => {
+    L.circleMarker([c.lat, c.lng], {
+      radius: 9,
+      color: "#ffffff",
+      weight: 2,
+      fillColor: "#e17b24",
+      fillOpacity: 1
+    }).bindPopup(
+      `<strong>${escapeHTML(c.name)}</strong><br>` +
+      `${escapeHTML(c.type)}<br>` +
+      `<small>Area centroid preview only; not a facility or verified safe destination.</small>`
+    ).addTo(state.centreLayer);
+  });
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  })[ch]);
+}
+
+function nearestCentre(settlement) {
+  if (!settlement || !state.centres.length) return null;
+  return [...state.centres].sort((a, b) =>
+    haversine(settlement.point, a) - haversine(settlement.point, b)
+  )[0];
+}
+
+function selectedCentre() {
+  const value = $("dest-select")?.value || "nearest";
+  if (value === "nearest") return nearestCentre(state.selectedStart);
+  return state.centres.find(c => c.id === value) || null;
+}
+
+function updateDetails(centre) {
+  const panel = $("centre-details");
+  if (panel) {
+    panel.innerHTML = centre
+      ? `<strong>${escapeHTML(centre.name)}</strong>
+         <div>${escapeHTML(centre.type)}</div>
+         <div class="centre-badge">Area centroid preview</div>
+         <small>This is not a facility. Site suitability and safety have not been assessed.</small>`
+      : `<strong>No potential centre available</strong>
+         <small>No centre coordinates were returned by the backend.</small>`;
+  }
+
+  const zone = $("dest-zone");
+  if (zone) zone.textContent = "Unknown — not assessed";
+
+  const warning = $("warning");
+  if (warning) {
+    warning.textContent = centre
+      ? "Preview only: destination is a TA centroid, not an evacuation facility. The straight line is not a road route; safety is unknown."
+      : "No potential destination is currently available.";
+  }
+}
+
+function updateRoute() {
+  const start = state.selectedStart;
+  const centre = selectedCentre();
+
+  if (state.routeLine) state.map.removeLayer(state.routeLine);
+  if (state.hazardLayer) { state.map.removeLayer(state.hazardLayer); state.hazardLayer = null; }
+  if (state.startMarker) state.map.removeLayer(state.startMarker);
+  if (state.centreMarker) state.map.removeLayer(state.centreMarker);
+
+  updateDetails(centre);
+
+  if (!start || !centre) {
+    const distance = $("distance");
+    if (distance) distance.textContent = "—";
+    const note = $("distance-note");
+    if (note) note.textContent = "Select a mapped settlement and a TA centroid preview destination. No facility candidates are available.";
+    return;
+  }
+
+  const a = [start.point.lat, start.point.lng];
+  const b = [centre.lat, centre.lng];
+  const km = haversine(start.point, centre);
+
+  state.routeLine = L.polyline([a, b], {
+    color: "#1759bd",
+    weight: 4,
+    opacity: 0.9,
+    dashArray: "10 8"
+  }).addTo(state.map);
+
+  state.startMarker = L.circleMarker(a, {
+    radius: 9, color: "#fff", weight: 2, fillColor: "#1759bd", fillOpacity: 1
+  }).addTo(state.map).bindPopup(`<strong>Start:</strong> ${escapeHTML(start.name)}`);
+
+  state.centreMarker = L.circleMarker(b, {
+    radius: 11, color: "#fff", weight: 2, fillColor: "#e17b24", fillOpacity: 1
+  }).addTo(state.map).bindPopup(
+    `<strong>TA centroid preview:</strong> ${escapeHTML(centre.name)}<br>Not a facility or verified destination`
+  );
+
+  const distance = $("distance");
+  if (distance) distance.textContent = `${km.toFixed(2)} km`;
+
+  const note = $("distance-note");
+  if (note) note.textContent =
+    "Straight-line distance only. This is not a road route or travel-time estimate.";
+
+  state.map.fitBounds([a, b], { padding: [55, 55], maxZoom: 12 });
+}
+
+function resetPlan() {
+  const start = $("start-select");
+  const dest = $("dest-select");
+  if (start && state.settlements.length) start.value = state.settlements[0].id;
+  if (dest && state.centres.length) dest.value = state.centres[0].id;
+  state.selectedStart = state.settlements[0] || null;
+  updateRoute();
+}
+
+async function init() {
+  try {
+    await initMap();
+
+    const [settlements, centres] = await Promise.all([
+      getJSON(`${API}/gis/settlements`),
+      getJSON(`${API}/gis/destinations`)
+    ]);
+
+    loadSettlements(settlements);
+    loadCentres(centres);
+
+    const startSelect = $("start-select");
+    const destSelect = $("dest-select");
+
+    if (startSelect) {
+      startSelect.addEventListener("change", () => {
+        state.selectedStart =
+          state.settlements.find(s => s.id === startSelect.value) || null;
+        updateRoute();
+      });
+    }
+
+    if (destSelect) destSelect.addEventListener("change", updateRoute);
+
+    $("find-route")?.addEventListener("click", async () => {
+      updateRoute();
+      const start = state.selectedStart, dest = selectedCentre();
+      if (!start || !dest) return;
+      try {
+        const response = await fetch(`${API}/gis/evacuation-plan`, {method:"POST", headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({origin:start.point, destination:{lat:dest.lat,lng:dest.lng}})});
+        const plan = await response.json();
+        if (!response.ok) throw new Error(plan.error || "Planning request failed");
+        const areas = (plan.intersected_ta_references || []).map(x => `${x.area}: ${x.reference_category}`).join(", ") || "none identified";
+        if (state.hazardLayer) state.map.removeLayer(state.hazardLayer);
+        state.hazardLayer = L.geoJSON(plan.potentially_hazardous_segments, {
+          style: feature => ({color: feature.properties?.susceptibility === "High" ? "#d73027" : "#fc8d59", weight: 8, opacity: .95}),
+          onEachFeature: (feature, layer) => layer.bindPopup(`Straight-line preview segment in relative ${escapeHTML(feature.properties?.susceptibility || "unknown")} susceptibility`)
+        }).addTo(state.map);
+        const share = plan.straight_line_susceptibility_share_pct || {};
+        const note = $("distance-note");
+        if (note) note.textContent = `${plan.route_type.replaceAll("_"," ")} (${plan.straight_line_distance_km} km). Origin: ${plan.origin_modelled_susceptibility}; destination: ${plan.destination_modelled_susceptibility}. Preview line susceptibility: High ${share.High ?? "n/a"}%, Medium ${share.Medium ?? "n/a"}%, Low ${share.Low ?? "n/a"}%. TA references crossed: ${areas}. ${plan.warning}`;
+        notify("TA-level route preview calculated. This is not a road route or safety recommendation.");
+      } catch (error) { notify(`Planning assessment unavailable: ${error.message}`); }
+    });
+
+    $("zoom-in")?.addEventListener("click", () => state.map.zoomIn());
+    $("zoom-out")?.addEventListener("click", () => state.map.zoomOut());
+
+    $("reset-plan")?.addEventListener("click", resetPlan);
+    $("reset-btn")?.addEventListener("click", resetPlan);
+
+    updateRoute();
+
+    const about = $("about-dialog");
+    $("about-btn")?.addEventListener("click", () => about?.showModal?.());
+    $("about-close")?.addEventListener("click", () => about?.close?.());
+
+    setTimeout(() => state.map.invalidateSize(), 250);
+
+    console.log("Evacuation Planning Leaflet map loaded.", {
+      settlements: state.settlements.length,
+      sampleCentres: state.centres.length
+    });
+  } catch (error) {
+    console.error("Evacuation Planning initialisation failed:", error);
+    notify("Map loading failed. Check the browser console and internet connection.");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+
+</body>
+</html>

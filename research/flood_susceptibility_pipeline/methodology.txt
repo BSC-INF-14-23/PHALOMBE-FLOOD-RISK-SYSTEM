@@ -1,0 +1,273 @@
+Phalombe Flood Susceptibility: Methodology and Data Sources (v1.0)
+Standalone GIS flood hazard (susceptibility) assessment for Phalombe District, Malawi. Companion to phalombe_flood_susceptibility.py. Draft: sources marked VERIFY have not been checked live (the drafting environment had no internet access) and must be confirmed on first run.
+1. What this product is, and is not
+Product type
+Meaning
+In this package
+Modelled flood susceptibility
+Relative likelihood that terrain, drainage, rainfall, land cover and soil favour flooding
+The main output: continuous score (0 to 1), 5 classes, polygons
+Observed historical flood extent
+Mapped footprint of an actual flood event
+Only if supplied or downloaded (Section 5). Kept as separate OBSERVED_* layers
+Officially published hazard classification
+Government/DoDMA hazard products
+Not generated here. Obtain from DoDMA and overlay for comparison
+Areas requiring investigation
+Modelled High/Very High zones with weak validation
+Flagged through the sanity checks and the stability raster
+The model produces no flood depth, probability, return period or confirmed inundation extent. Hazard classes are relative: they come from natural breaks in the district's own score distribution, so "Very High" means highest within Phalombe under this model, not a stated flood frequency.
+2. Study area and basemap review
+The DoDMA Phalombe District Basemap (A3, created 29/07/2021, updated 20/02/2023; OpenStreetMap roads/waterways, Government of Malawi populated places, NSO/Department of Surveys 2018 boundaries) was used only as a visual reference. It is a printed product with no embedded coordinate system, so nothing was traced from it.
+Features read from the basemap
+• Lake Chilwa/Lago Chilwa and Mpoto Lagoon, with wetland hatching along the northern and eastern lakeshore (TA Chiwalo, TA Jenala, TA Nazombe area).
+• Forest reserves: Michesi Forest Reserve (south-centre), Sambani Forest Reserve (west), Mulanje Mountain Reserve (south, mostly across the district boundary).
+• Labelled rivers and streams including Likangala, Likabula, Muloza and Ruo, plus many unnamed tributaries; the eastern edge is the Mozambique international boundary.
+• Hospital and primary health centres/dispensaries (Phalombe Hospital, Nkhulambe, Mpasa, Mulomba, Chambe, Kalinde and others), a large number of primary and secondary schools, and trading centres (e.g. Phalombe Boma, Migowi, Nkhulambe, Hiringa, Kalinde).
+Traditional Authorities (TAs) labelled on the basemap
+• Appear to lie inside Phalombe: Jenala, Chiwalo, Nazombe, Nkhulambe, Kaduya, Mkhumba and the Phalombe Boma area.
+• Appear to belong to neighbouring districts (Zomba, Mulanje): Mwambo, Juma, Ngwelero (STA), Nkanda, Laston Njema, Sunganinzeru (STA).
+• VERIFY: confirm the TA list and spellings against the NSO/Department of Surveys layer. The script accepts it via --ta-file, and that is preferred over the geoBoundaries default.
+Expected spatial patterns (hypotheses the model output is checked against)
+#
+Expectation from the basemap
+Automated check in script
+1
+Wetland and lakeshore plains near Chilwa/Mpoto are the most flood-prone terrain
+Share of WorldCover "herbaceous wetland" pixels in High/Very High >= 0.50
+2
+Steep forested slopes (Michesi, Sambani and mountain fringes) are low hazard
+Share of slopes > 15 deg in High/Very High <= 0.05
+3
+Hazard concentrates along drainage lines
+High/Very High enrichment within 100 m of mapped rivers > 1.5x
+4
+Hazard rises as height above drainage falls
+Median HAND decreases monotonically from Very Low to Very High
+5
+Seasonal lake-edge inundation overlaps High/Very High
+Enrichment on JRC seasonal-water fringe > 1.5x (observed 1984-2021, independent of model inputs)
+After the first run, visually compare the named drainage lines (Ruo, Likangala, Likabula, Muloza and the Phalombe-area tributaries) and the Chilwa and Mpoto margins with the basemap. Checks 1 to 5 are written to sanity_checks.csv (PASS or REVIEW). A REVIEW result is a prompt to investigate, not proof that the model is wrong.
+3. Data sources
+Factor / layer
+Source
+Native resolution
+How acquired
+Status
+Elevation, terrain
+Copernicus DEM GLO-30 (DSM)
+30 m
+AWS Open Data COG tiles (copernicus-dem-30m)
+VERIFY tile names
+Rivers and streams
+OpenStreetMap waterways
+vector
+Overpass API
+Quality varies; incomplete for small streams
+Rivers (coarse)
+HydroSHEDS HydroRIVERS v1.0, Africa
+~500 m basis
+hydrosheds.org shapefile
+VERIFY URL; optional
+Drainage network, catchments
+Derived from DEM (WhiteboxTools)
+30 m
+Computed
+Depends on DEM and stream threshold
+Water bodies and wetlands
+OSM natural=water/wetland; WorldCover class 80/90; JRC GSW
+vector / 10 m / 30 m
+Overpass, S3, Google Cloud Storage
+VERIFY JRC tile URL
+Rainfall
+CHIRPS v2.0 monthly, 1991-2023
+~5.5 km
+UCSB CHC
+VERIFY URL pattern; very coarse for one district
+Land cover
+ESA WorldCover 2021 v200
+10 m
+AWS S3 COG
+VERIFY
+Soil
+ISRIC SoilGrids 2.0, clay and sand, 5-15 cm
+250 m
+ISRIC VRT via GDAL
+VERIFY; coarse
+Admin boundaries
+geoBoundaries (default) or NSO/DoS (preferred, --ta-file)
+vector
+API / local file
+geoBoundaries may differ from official TAs
+Settlements, roads, facilities
+OSM place, highway, amenity
+vector
+Overpass
+Compare with the Government of Malawi populated places layer used on the DoDMA basemap
+Population
+WorldPop 2020, Malawi
+100 m
+data.worldpop.org
+VERIFY; modelled, not census
+Historical floods
+See Section 5
+varies
+Manual or script input
+Not auto-downloaded
+GPM/IMERG, an official Malawi Meteorological Services dataset and Malawi-specific official soil data were not integrated. They are optional extensions (Section 9).
+4. Method
+4.1 Preparation. All data are reprojected to WGS 84 / UTM zone 36S (EPSG:32736) on a 30 m grid. The DEM is buffered by 10 km so that upstream flow from outside the district (e.g. Mulanje massif runoff) is not truncated.
+4.2 Terrain and hydrology (WhiteboxTools).
+• Depression breaching (least-cost, up to 100 cells), then filling of residual pits.
+• Slope (degrees) from the unconditioned DEM.
+• D8 flow accumulation to give upstream area in km2.
+• D-infinity specific contributing area, used for TWI = ln(SCA / tan(slope)), with slope floored at 0.5 deg to avoid inflated values on flats.
+• Stream network extracted at 0.5 km2 upstream area (tunable).
+• HAND (height above nearest drainage) from the conditioned DEM and extracted streams.
+• Depression depth = filled DEM minus original DEM.
+• Distance to rivers = Euclidean distance to the union of OSM waterways, HydroRIVERS and DEM channels >= 5 km2.
+4.3 Permanent water. Pixels with WorldCover class 80 or JRC occurrence >= 80% are excluded from modelling (class 0). Only open water is excluded, so wetland and lakeshore terrain remains in the model.
+4.4 Standardisation. Every factor is converted to a 0 to 1 flood-propensity score using documented fuzzy ramps. Breakpoints are physically motivated and can be edited in build_factors().
+Factor
+Weight
+0 at
+1 at
+Notes
+HAND
+0.20
+>= 25 m
+<= 1 m
+Linear
+River proximity
+0.14
+>= 1500 m
+<= 50 m
+Square-root decay
+Upstream area
+0.12
+<= 0.1 km2
+>= 100 km2
+Linear in log10
+TWI
+0.12
+<= 6
+>= 16
+Linear
+Slope
+0.10
+>= 15 deg
+<= 1 deg
+Linear
+Elevation
+0.08
+district P90
+district P2
+Data-driven breakpoints
+Land cover
+0.07
+Tree cover 0.15; shrub 0.35; grass 0.50; crop 0.60; bare 0.70; built-up 0.90; herbaceous wetland 0.95
+
+Expert lookup (class 80 masked)
+Soil
+0.07
+0.5 x clay ramp (150-450 g/kg) + 0.5 x inverse sand ramp (300-700 g/kg)
+
+Runoff propensity proxy
+Rainfall
+0.06
+Blend of mean annual and mean Dec-Mar totals, min-max (P2-P98) within district
+
+Weak spatial signal
+Depression depth
+0.04
+<= 0.1 m
+>= 2 m
+DSM noise: small weight
+4.5 Weighting rationale. Weights follow the hierarchy of evidence for fluvial and ponding flood processes: position relative to drainage (HAND, proximity, accumulation) carries ~46%; terrain wetness and flatness (TWI, slope, elevation, depressions) ~34%; rainfall and surface/soil properties ~20%. Rainfall, soil and depression layers are deliberately light because their spatial resolution (5.5 km, 250 m) or reliability is low relative to the 30 m terrain factors. These weights are expert judgement, not statistically fitted. Recommended: review them with DoDMA, the District Council and a hydrologist, and re-run. The pipeline now stops if any core terrain factor (HAND, flow accumulation, TWI, river distance, slope, elevation or depression depth) is unavailable. Optional rainfall, soil, land-cover or observed-event factors retain their documented weights when absent; the omitted weight is not redistributed. The effective score range is consequently reduced and the omission is recorded in model_metadata.json. Do not compare scores across runs with different factor availability without accounting for this.
+4.6 Overlay. Score = sum of (weight x standardised factor), range 0 to 1.
+4.7 Classification. Fisher-Jenks natural breaks (5 classes) on the district score distribution (default; --classify quantile|fixed available). Thresholds are written to the metadata JSON and the map legend. Classes: Very Low, Low, Moderate, High, Very High. Because natural breaks always give five classes, interpret them as relative ranks.
+4.8 Polygons.
+• Raster sieve removes connected patches smaller than 0.5 ha (6 pixels), applied equally to all classes so small High/Very High zones are not dropped.
+• 8-connected zones are labelled per class and polygonised without smoothing or simplification.
+• Geometries are repaired with make_valid.
+• Zones are split at TA boundaries, so each polygon carries one TA name.
+• Attributes: zone_id (e.g. PHB-VH-00012), hazard_class, class_code, score_mean, score_max, ta_name, area_ha, mean HAND / slope / elevation / TWI / distance to river, top_factor_1, top_factor_2, per-factor weighted contributions (c_*), model_version, product_type.
+5. Historical flood evidence to look for
+Nothing below is assumed to exist as downloadable GIS data. Each item must be checked and the true extent obtained from the originating agency. Do not trace or invent boundaries.
+Event (VERIFY dates and impacts)
+Where to look
+Use
+January 2015 southern Malawi floods
+DoDMA post-disaster needs assessment; OCHA/ReliefWeb; UNOSAT/UNITAR; Global Flood Database (MODIS, 2000-2018)
+Validation
+Cyclone Idai, March 2019
+UNOSAT and Copernicus EMS flood products; ReliefWeb; DoDMA
+Validation
+Tropical Storm Ana, January 2022
+UNOSAT/Copernicus EMS; DoDMA and IFRC reports
+Validation
+Cyclone Freddy, March 2023 (Phalombe/Mulanje severely affected, incl. flooding and landslides)
+UNOSAT, Copernicus EMS, DoDMA, IFRC/WFP/UNDP situation reports
+Validation
+Sentinel-1 SAR change detection
+Copernicus Data Space, Google Earth Engine or Microsoft Planetary Computer (own processing, pre- vs post-event)
+Validation; build per-event extents
+Official hazard/risk maps, district contingency plans
+DoDMA, Phalombe District Council, UNDP/Prosper programme, World Bank/GFDRR Malawi risk profiles
+Comparison against the model
+Published research
+Peer-reviewed papers on Lake Chilwa basin hydrology and Malawi flood risk
+Context, weight review
+Landslide and mudflow reports (Mulanje/Phalombe)
+DoDMA, Geological Survey Department
+Not flood extent: record separately
+Handling. Supply extents with --flood-extent NAME=path (vector or raster). By default they are used for validation only (AUC and flooded share per class, validation_vs_observed_floods.csv) and are not fed into the weighted overlay, to avoid circular reasoning. Setting --flood-factor-weight above 0 adds them as an additional factor if you deliberately want an evidence-conditioned model. Satellite flood maps normally capture only what was visible at the satellite's overpass (cloud, vegetation and timing limit them), so absence of mapped flooding is not proof of safety.
+The script automatically derives one independent observed layer: the JRC Global Surface Water seasonal fringe (10 to 80% occurrence, 1984-2021). This shows areas that are periodically open water (largely Lake Chilwa's margins). It is not a flood-event extent, and it is saved as OBSERVED_jrc_seasonal_water_fringe.
+6. Validation and uncertainty
+1.  Sanity checks (Section 2).
+2.  Event validation, if extents are supplied: AUC (0.5 = no skill, 1 = perfect) and the flooded share per hazard class. A sound model shows flooded share rising with class.
+3.  Weight sensitivity. 100 Monte Carlo runs perturb each weight by a log-normal factor (sigma 0.25). The output classification_stability_mc.tif gives the share of runs in which each pixel keeps its class, and the metadata reports the share of High/Very High pixels that stay High or above in at least 80% of runs.
+4.  Areas with low stability or REVIEW checks should be listed as "requires further investigation" in any report.
+7. Limitations
+• The Copernicus DEM is a surface model (canopy and buildings included), with vertical error of a few metres. This matters in a district whose flood-prone plain is very flat.
+• The model is hydraulic-free: no channel capacity, no rainfall-runoff or routing simulation, no flood depth or duration. It cannot represent dam, embankment or culvert effects.
+• OSM waterway completeness is uneven, so proximity may be understated near unmapped streams.
+• CHIRPS (~5.5 km) gives nearly uniform rainfall across Phalombe, so this factor adds little discrimination.
+• SoilGrids (250 m) is modelled, not surveyed. Land-cover runoff scores are expert assignments.
+• Lake Chilwa is a shallow endorheic lake with large natural level swings, so lakeshore flooding depends on lake level and multi-year rainfall, which a static terrain model does not capture.
+• Landslides and flash-flood debris flows on mountain fringes (Mulanje/Michesi) are separate hazards and are not modelled.
+• WorldPop population is modelled and sampled at pixel centres, so exposure figures are approximate.
+• Boundaries from geoBoundaries may not match official TA lines.
+• Weights are not calibrated until observed flood extents are used to review them.
+8. Outputs
+All written to products/ under the chosen output directory. Nothing outside it is touched.
+File
+Content
+rasters/susceptibility_score_30m_utm36s.tif
+Continuous susceptibility surface (0-1)
+rasters/hazard_class_30m_utm36s.tif
+Classes 1-5 (0 = excluded) after minimum-area rule
+rasters/classification_stability_mc.tif
+Monte Carlo class stability
+rasters/factor_std_*.tif, rasters/terrain_*.tif
+Standardised factors; HAND, slope, TWI, flow accumulation, depression depth, distance to river, DEM
+vectors/phalombe_flood_hazard.gpkg
+hazard_zones, TA and district boundaries, waterways, HydroRIVERS, DEM channels, water bodies and wetlands, settlements/facilities with exposure fields, roads, OBSERVED_* layers
+vectors/hazard_zones_wgs84.geojson
+Hazard polygons in EPSG:4326 for later web integration
+tables/*.csv
+Class summary, area by TA and class, population/roads/settlement/facility exposure, sanity checks, event validation
+maps/phalombe_flood_hazard_map_A3.png/.pdf
+A3 portrait map with legend, scale bar, north arrow, summary table, disclaimer, sources
+maps/susceptibility_overlay_wgs84.png/.json
+Transparent colourised overlay and bounds for a web map
+model_metadata.json
+Weights, breakpoints, thresholds, checks, provenance and retrieval dates
+9. Running it
+pip install -r requirements.txt
+python phalombe_flood_susceptibility.py --out ./phalombe_flood_outputs
+Useful options: --ta-file and --ta-name-field (official TAs), --flood-extent NAME=path (repeatable), --stream-threshold-km2, --min-zone-ha, --classify, --no-chirps, --no-soil, --no-hydrorivers, --no-population. Downloads are cached in data_raw/, so a rerun does not fetch them again. WhiteboxTools downloads its own binary on first use. Expect a first run of tens of minutes and a few GB of disk, mostly from the CHIRPS monthly files and HydroRIVERS.
+First-run checklist. (1) Confirm each download succeeded: failed optional factors are logged and listed under factors_missing in the metadata. (2) Check the TA list. (3) Review sanity_checks.csv. (4) Compare the map with the DoDMA basemap. (5) Obtain real flood extents and rerun with --flood-extent. (6) Review weights with stakeholders.
+10. Open items
+• The project brief supplied to me ended mid-list in Section 6 (map content). The map layout implemented includes the district and TA boundaries, continuous surface, High/Very High outlines, rivers, water bodies, roads, settlements, hospitals/clinics, scale bar, north arrow, legend, area table and disclaimer. If the rest of the brief asked for more (e.g. inset locator, exposure charts, a specific layer list), it needs adding.
+• Optional extensions: GPM/IMERG extreme-rainfall indices, daily CHIRPS return-period rainfall, official Malawi Met data, community-validated flood points, and a hydraulic model (e.g. HEC-RAS 2D or LISFLOOD-FP) if depth or return-period products are ever required.
