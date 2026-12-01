@@ -246,7 +246,7 @@ body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; fon
       <span class="app-name">Phalombe Flood Risk &amp; Evacuation Support</span>
       <span class="app-sub">Phalombe District, Malawi</span>
     </div>
-    <span class="demo-badge" title="Demonstration data, not real Phalombe records">DEMO DATA</span>
+    <span class="demo-badge" title="Candidate locations are not verified evacuation shelters">UNVERIFIED CANDIDATES</span>
   </header>
 
   <div class="body-row">
@@ -308,22 +308,22 @@ body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; fon
         </select>
       </div>
 
-      <!-- 2. Map: sample image now, replace with Leaflet later -->
+      <!-- 2. Phalombe boundary, susceptibility context, and screened school candidates -->
       <div class="map-frame" id="centres-map" role="region" aria-label="Phalombe GIS map showing available sourced candidate facilities">
         <div id="centres-leaflet"></div>
-          <div class="map-note">Real GIS context layers · no sourced evacuation facility locations are currently available</div>
+          <div class="map-note">OpenStreetMap school candidates; 500 m susceptibility screen; field verification required</div>
       </div>
 
       <!-- 3. Centres table (below the map) -->
       <section class="card table-card" aria-label="List of potential evacuation centres">
         <table>
           <thead>
-            <tr><th>Centre</th><th>TA</th><th>Type</th><th>Status</th><th>Exposure</th><th><span class="sr-only">Actions</span></th></tr>
+            <tr><th>Centre</th><th>TA</th><th>Type</th><th>Status</th><th>High-risk screen</th><th><span class="sr-only">Actions</span></th></tr>
           </thead>
           <tbody id="centres-body"></tbody>
         </table>
-        <div class="empty" id="empty" hidden>No sourced candidate facilities are available. Sample database locations are excluded; obtain and verify a facility dataset before using this page for evacuation decisions.</div>
-        <p class="table-note">Sample centre coordinates are illustrative only. None has been verified as a safe shelter.</p>
+        <div class="empty" id="empty" hidden>No school candidates could be loaded. Check the connection and try again.</div>
+        <p class="table-note" id="source-note">Candidate schools are from OpenStreetMap. Sites within 500 m of modelled high-susceptibility zones are filtered out. This screening does not establish safety, access, capacity, or permission; confirm every site in the field.</p>
       </section>
     </main>
   </div>
@@ -336,8 +336,8 @@ body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; fon
 
 <dialog id="about-dialog" aria-labelledby="about-title">
   <h2 id="about-title">About the data</h2>
-  <p>The map uses real reference GIS layers for Phalombe. No sourced evacuation facility locations are currently present. Historical synthetic database records are excluded from the map and API.</p>
-  <p>All displayed sample centre locations require field verification. No location on this page is confirmed as a safe shelter.</p>
+  <p>School, college, and university candidates are retrieved from OpenStreetMap and clipped to the Phalombe district boundary. Candidates within 500 metres of the project’s modelled high-susceptibility zones are omitted from this list.</p>
+  <p>The susceptibility model is a relative terrain screening layer, not a flood forecast or observed flood extent. Every listed school remains unverified; suitability, access, condition, capacity, consent, and current use as a shelter must be checked in the field.</p>
   <button class="btn" id="about-close" type="button">Close</button>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -356,6 +356,10 @@ const state = {
   status: "all",
   exposure: "all"
 };
+const HIGH_RISK_BUFFER_METRES = 500;
+let districtGeometry = null;
+let highRiskZones = [];
+let traditionalAreas = [];
 
 const STATUS_LABEL = {
   verify: "Requires verification",
@@ -368,7 +372,7 @@ const STATUS_COLOR = {
   verified: "#7A8294"
 };
 const STATUS_NOTE = {
-  verify: "This is an illustrative sample location. Its suitability, access, condition and flood safety have not been verified.",
+  verify: "Mapped school candidate. The 500 m susceptibility screen does not verify its safety, access, condition, capacity, consent, or current operation.",
   exposed: "Potential flood exposure requires assessment. Do not treat this location as a safe shelter.",
   verified: "No verified suitability information is available for this record."
 };
@@ -496,21 +500,24 @@ async function loadMapLayers() {
 
 /* ===== Centre data ===== */
 async function getCentres() {
-  const response = await fetch(CONFIG.API_BASE + "/evacuation-centres");
-  if (!response.ok) throw new Error("Evacuation-centres API returned HTTP " + response.status);
+  await loadScreeningLayers();
+  let payload = null;
+  try {
+    const response = await fetch(CONFIG.API_BASE + "/evacuation-centres");
+    if (response.ok) payload = await response.json();
+    else console.warn("Stored facility layer unavailable; trying live school map data.");
+  } catch (error) { console.warn("Stored facility API unavailable; trying live school map data.", error); }
+  const records = Array.isArray(payload) ? payload : (payload?.data || []);
 
-  const payload = await response.json();
-  const records = Array.isArray(payload) ? payload : (payload.data || []);
-
-  return records.map(c => ({
-    id: Number(c.centre_id),
-    name: c.centre_name || "Unnamed sample location",
-    ta: c.traditional_authority || c.ta || "Not provided",
-    type: c.centre_type || "Unspecified",
+  const apiCentres = records.filter(c => /school|college|university|education|primary|secondary/i.test(c.centre_type || c.type || c.amenity || c["school:level"] || "" )).map((c, index) => ({
+    id: Number(c.centre_id ?? c.id ?? c.osm_id) || -(index + 1),
+    name: c.centre_name || c.name || "Unnamed school candidate",
+    ta: c.traditional_authority || c.ta || taForPoint(Number(c.longitude ?? c.geometry?.coordinates?.[0]), Number(c.latitude ?? c.geometry?.coordinates?.[1])),
+    type: c.centre_type || c.type || facilityType(c),
     status: "verify",
     exposure: "Unknown",
-    latitude: Number(c.latitude),
-    longitude: Number(c.longitude),
+    latitude: Number(c.latitude ?? c.geometry?.coordinates?.[1]),
+    longitude: Number(c.longitude ?? c.geometry?.coordinates?.[0]),
     location_description: c.location_description || "No location description supplied",
     source: c.source || "Source not supplied",
     verification_status: c.verification_status || "Requires verification"
@@ -520,6 +527,129 @@ async function getCentres() {
     c.latitude >= -90 && c.latitude <= 90 &&
     c.longitude >= -180 && c.longitude <= 180
   );
+  if (apiCentres.length) return screenCandidates(apiCentres);
+  return loadOpenStreetMapSchools();
+}
+
+function ringsFor(geometry) {
+  if (!geometry) return [];
+  if (geometry.type === "Polygon") return geometry.coordinates;
+  if (geometry.type === "MultiPolygon") return geometry.coordinates.flat();
+  return [];
+}
+
+function pointInRing(lon, lat, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-12) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+function geometryContains(geometry, lon, lat) {
+  return ringsFor(geometry).some(rings => rings.length && pointInRing(lon, lat, rings[0]) && !rings.slice(1).some(r => pointInRing(lon, lat, r)));
+}
+
+function distanceToRingMetres(lon, lat, ring) {
+  const cosLat = Math.cos(lat * Math.PI / 180), px = lon * cosLat * 111320, py = lat * 110574;
+  let min = Infinity;
+  for (let i = 0; i < ring.length - 1; i++) {
+    const ax = ring[i][0] * cosLat * 111320, ay = ring[i][1] * 110574;
+    const bx = ring[i + 1][0] * cosLat * 111320, by = ring[i + 1][1] * 110574;
+    const dx = bx - ax, dy = by - ay, denom = dx * dx + dy * dy;
+    const t = denom ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / denom)) : 0;
+    min = Math.min(min, Math.hypot(px - (ax + t * dx), py - (ay + t * dy)));
+  }
+  return min;
+}
+
+function nearHighRisk(lon, lat) {
+  const degreePad = HIGH_RISK_BUFFER_METRES / 90000;
+  return highRiskZones.some(zone => {
+    if (lon < zone.bounds[0] - degreePad || lon > zone.bounds[2] + degreePad || lat < zone.bounds[1] - degreePad || lat > zone.bounds[3] + degreePad) return false;
+    return ringsFor(zone.geometry).some(rings => {
+      if (!rings.length) return false;
+      if (pointInRing(lon, lat, rings[0])) return true;
+      return rings.some(ring => distanceToRingMetres(lon, lat, ring) <= HIGH_RISK_BUFFER_METRES);
+    });
+  });
+}
+
+function screenCandidates(candidates) {
+  return candidates.filter(c => Number.isFinite(c.latitude) && Number.isFinite(c.longitude) &&
+    (!districtGeometry || geometryContains(districtGeometry, c.longitude, c.latitude)) &&
+    !nearHighRisk(c.longitude, c.latitude));
+}
+
+function facilityType(tags) {
+  const amenity = (tags.amenity || "").toLowerCase();
+  const level = (tags["school:level"] || tags.isced || "").toLowerCase();
+  const name = (tags.name || "").toLowerCase();
+  if (amenity === "university" || /university/.test(name)) return "University";
+  if (amenity === "college" || /college|technical|teacher training/.test(name)) return "College";
+  if (/secondary|cdss|community day|high school/.test(level + " " + name) || /^(2|3)$/.test(level)) return "Secondary school";
+  if (/primary/.test(level + " " + name) || level === "1") return "Primary school";
+  return "School (level unspecified)";
+}
+
+async function loadOpenStreetMapSchools() {
+  await loadScreeningLayers();
+  const boundaryCoordinates = districtGeometry.coordinates.flat(2);
+  const west = Math.min(...boundaryCoordinates.map(p=>p[0])), south = Math.min(...boundaryCoordinates.map(p=>p[1]));
+  const east = Math.max(...boundaryCoordinates.map(p=>p[0])), north = Math.max(...boundaryCoordinates.map(p=>p[1]));
+  const bbox = `${south},${west},${north},${east}`;
+  const query = `[out:json][timeout:60];(nwr["amenity"~"^(school|college|university)$"](${bbox}););out center tags;`;
+  let payload;
+  for (const endpoint of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) {
+    try {
+      const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 70000);
+      const response = await fetch(endpoint, {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"}, body:new URLSearchParams({data:query}), signal:controller.signal});
+      clearTimeout(timer);
+      if (!response.ok) throw new Error(`OpenStreetMap query returned HTTP ${response.status}`);
+      payload = await response.json();
+      break;
+    } catch (error) { console.warn("School source unavailable:", endpoint, error); }
+  }
+  if (!payload) throw new Error("OpenStreetMap school data could not be reached");
+  const unique = new Map();
+  (payload.elements || []).forEach((item, index) => {
+    const tags = item.tags || {}, latitude = Number(item.lat ?? item.center?.lat), longitude = Number(item.lon ?? item.center?.lon);
+    if (!tags.name || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return;
+    const key = `${tags.name.trim().toLowerCase()}|${latitude.toFixed(4)}|${longitude.toFixed(4)}`;
+    if (!unique.has(key)) unique.set(key, {id:-(Number(item.id) || index + 1), name:tags.name, ta:taForPoint(longitude, latitude), type:facilityType(tags), status:"verify", exposure:"Unknown", latitude, longitude,
+      location_description:"OpenStreetMap mapped school; check current name and operating status", source:"OpenStreetMap contributors (ODbL)", verification_status:"Requires field verification"});
+  });
+  const candidates = screenCandidates([...unique.values()]);
+  if (!candidates.length) throw new Error("No mapped schools remain after the district and high-susceptibility screening");
+  document.getElementById("source-note").textContent = `OpenStreetMap: ${unique.size} named school features found in the district bounding box; ${candidates.length} mapped candidates remain inside Phalombe and at least 500 m from modelled high-susceptibility zones. All remain unverified; confirm name, operation, access, capacity, consent, and suitability in the field.`;
+  return candidates;
+}
+
+async function loadScreeningLayers() {
+  if (districtGeometry && highRiskZones.length) return;
+  const [boundaryResponse, riskResponse, areaResponse] = await Promise.all([
+    fetch(CONFIG.GIS_BASE + "/boundary"), fetch(CONFIG.GIS_BASE + "/susceptibility-zones"), fetch(CONFIG.GIS_BASE + "/administrative-areas")
+  ]);
+  if (!boundaryResponse.ok || !riskResponse.ok || !areaResponse.ok) throw new Error("District boundary or susceptibility layer is unavailable");
+  const [boundary, risks, areas] = await Promise.all([boundaryResponse.json(), riskResponse.json(), areaResponse.json()]);
+  districtGeometry = boundary.features?.[0]?.geometry || null;
+  traditionalAreas = areas.features || [];
+  highRiskZones = (risks.features || []).filter(f => String(f.properties?.susceptibility).toLowerCase() === "high").map(f => {
+    const bounds = [Infinity, Infinity, -Infinity, -Infinity];
+    ringsFor(f.geometry).forEach(ring => ring.forEach(point => {
+      bounds[0] = Math.min(bounds[0], point[0]); bounds[1] = Math.min(bounds[1], point[1]);
+      bounds[2] = Math.max(bounds[2], point[0]); bounds[3] = Math.max(bounds[3], point[1]);
+    }));
+    return {geometry:f.geometry, bounds};
+  });
+  if (!districtGeometry || !highRiskZones.length) throw new Error("The required district or high-susceptibility geometry is missing");
+}
+
+function taForPoint(lon, lat) {
+  if (!Number.isFinite(lon) || !Number.isFinite(lat)) return "Not provided";
+  const area = traditionalAreas.find(f => geometryContains(f.geometry, lon, lat));
+  return area?.properties?.adm3_name?.replace(/^TA\s+/i, "") || "Not provided";
 }
 
 function matches(c) {
@@ -555,7 +685,7 @@ function drawMarkers() {
       '<b>Type:</b> ' + escapeHtml(c.type) + '<br>' +
       '<b>TA:</b> ' + escapeHtml(c.ta) + '<br>' +
       '<b>Status:</b> Requires verification<br>' +
-      '<b>Flood exposure:</b> Unknown' +
+      '<b>High-risk screen:</b> Outside 500 m buffer<br>' +
       '<div class="centre-popup-warning">Unverified candidate facility. Do not treat as an approved evacuation centre.</div>'
     );
 
@@ -592,7 +722,7 @@ function renderTable() {
       <td>${escapeHtml(c.ta)}</td>
       <td>${escapeHtml(c.type)}</td>
       <td><span class="badge badge-verify">Requires verification</span></td>
-      <td>Unknown</td>
+      <td>Outside 500 m buffer</td>
       <td><button class="small-btn" data-details="${c.id}">Details</button></td>
     </tr>`).join("");
 
@@ -656,7 +786,7 @@ function renderDrawer() {
     <div style="margin-top:10px">
       <div class="info-row"><span>Type</span><span>${escapeHtml(c.type)}</span></div>
       <div class="info-row"><span>Traditional Authority</span><span>${escapeHtml(c.ta)}</span></div>
-      <div class="info-row"><span>Flood exposure</span><span>Unknown</span></div>
+      <div class="info-row"><span>High-risk screen</span><span>Outside 500 m buffer</span></div>
       <div class="info-row"><span>Coordinates</span><span>${c.latitude.toFixed(5)}, ${c.longitude.toFixed(5)}</span></div>
       <div class="info-row"><span>Location note</span><span>${escapeHtml(c.location_description)}</span></div>
     </div>
@@ -784,14 +914,17 @@ function showToast(message) {
 
     if (state.centres.length) {
       const group = L.featureGroup([...centreMarkers.values()]);
-      // Keep the district-wide view while showing all illustrative sample markers.
+      // Keep the district-wide view while showing all screened candidates.
       if (!overlayLayers["District boundary"]) map.fitBounds(group.getBounds(), {padding:[30,30]});
     }
 
     setTimeout(() => map.invalidateSize(), 250);
   } catch (error) {
     console.error(error);
-    showToast("Could not load centre records. Check the Flask API.");
+    document.getElementById("empty").hidden = false;
+    document.getElementById("shown-count").textContent = "0 candidates loaded";
+    document.getElementById("source-note").textContent = "Candidate schools require the GIS layers and an OpenStreetMap connection. No fallback sample locations are shown.";
+    showToast("Could not load school candidates. Check GIS data and internet access.");
   }
 })();
 </script>

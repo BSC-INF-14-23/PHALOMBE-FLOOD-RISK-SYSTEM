@@ -129,6 +129,9 @@ tbody tr:last-child td { border-bottom: 0; }
 td.name { font-weight: 500; }
 td .muted { color: var(--text-2); font-size: 12px; margin-left: 6px; }
 .table-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--text-2); }
+.area-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.area-filters label { color: var(--text-2); font-size: 12px; }
+.area-filters select { min-height: 32px; padding: 4px 28px 4px 8px; border: 1px solid var(--input-border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
 .empty { padding: 16px 0; color: var(--text-2); }
 
 /* ===== About dialog ===== */
@@ -304,6 +307,10 @@ body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; fon
         </div>
         <div class="table-foot">
           <span id="areas-count"></span>
+          <div class="area-filters" aria-label="Filter highlighted risk areas">
+            <label for="area-ta-filter">Traditional Authority</label><select id="area-ta-filter"><option value="">All TAs</option></select>
+            <label for="area-risk-filter">Risk</label><select id="area-risk-filter"><option value="">All risk levels</option><option>High</option><option>Medium</option><option>Low</option></select>
+          </div>
         </div>
       </section>
     </main>
@@ -341,9 +348,7 @@ function buildDashboard(d) {
     return row;
   }).filter(r => r.total > 0).sort((a, b) => b.total - a.total);
 
-  const highlighted = st.filter(p => p.risk_class === "High")
-    .map(p => ({ name: p.name, ta: p.ta, km: p.nearest_centre_km, centre: p.nearest_centre }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const highlighted = d.highlighted || [];
 
   const sources = new Set(d.sources || []);
   Object.keys(d).forEach(k => { if (d[k] && d[k].features) d[k].features.forEach(f => f.properties.source && sources.add(f.properties.source)); });
@@ -353,14 +358,14 @@ function buildDashboard(d) {
       settlements: st.length,
       exposed: st.filter(p => p.in_risk_zone).length,
       taCount: taNames.length,
-      centres: centres.length,
-      allSchools: centres.every(c => /school/i.test(c.type)),
+      centres: d.backendTotals ? Number(d.backendTotals.total_potential_evacuation_centres) || 0 : centres.length,
+      allSchools: centres.length > 0 && centres.every(c => /school/i.test(c.type)),
       centresExposed: centres.filter(c => c.status === "Potentially flood-exposed").length,
-      needVerification: centres.filter(c => c.status === "Requires verification").length,
+      needVerification: d.backendTotals ? Number(d.backendTotals.centres_requiring_verification) || 0 : centres.filter(c => c.status === "Requires verification").length,
       verified: centres.filter(c => c.status === "Verified suitable").length
     },
     risk, byTA, highlighted,
-    meta: { generated: d.meta && d.meta.generated, method: d.meta && d.meta.hazard_method, sources: [...sources] }
+    meta: { generated: d.meta && d.meta.generated, method: d.meta && d.meta.hazard_method, sources: [...sources], dataStatus: d.dataStatus || "" }
   };
 }
 
@@ -372,6 +377,9 @@ async function getDashboardData() {
     if (!response.ok) throw new Error(`Could not load ${name} (HTTP ${response.status})`);
     return response.json();
   }));
+  const summaryResponse = await fetch("/api/dashboard/summary");
+  if (!summaryResponse.ok) throw new Error(`Could not load dashboard summary (HTTP ${summaryResponse.status})`);
+  const backendSummary = await summaryResponse.json();
   const [settlements, areas, risks] = responses;
   const byCode = new Map((risks.features || []).map(f => [f.properties.adm3_pcode, f.properties]));
   const areaProps = new Map((areas.features || []).map(f => [f.properties.adm3_pcode, f.properties]));
@@ -383,7 +391,18 @@ async function getDashboardData() {
   });
   const zones = (risks.features || []).map(f => ({properties: {...f.properties, risk_class:f.properties.flood_risk,
     area_km2:f.properties.area_sqkm, method:"TA-level DCCMS reference classification (2022); not a local flood extent."}}));
-  return buildDashboard({settlements:{features:mappedSettlements}, centres:{features:[]}, flood_zones:{features:zones},
+  const suppliedRiskAreas = [
+    ["Chingwalu","Mkhumba",2.2],["Chiwondo","Nazombe",0.8],["Gwirima","Nkhulambe",2.0],["Joni Chalulu","Kaduya",2.7],["Kadewele","Mkhumba",1.2],
+    ["Likhura","Nkhulambe",0.7],["Maloya","Nazombe",4.7],["Manyamba","Nkhulambe",4.2],["Manyamba A","Nkhulambe",3.8],["Mapondo Jojo","Nkhulambe",0.8],
+    ["Masache","Chiwalo",3.1],["Mateyu","Kaduya",1.6],["Mchenga A","Nkhulambe",2.5],["Mkwezalamba","Mkhumba",1.5],["Mmape Ntalava","Nkhulambe",1.8],
+    ["Mphasa H. Centre","Mkhumba",1.8],["Mpoka","Jenala",7.5],["Mulela (B)","Kaduya",1.8],["Nagoli","Nkhulambe",2.3],["Namata","Kaduya",2.3],
+    ["Ndalama","Chiwalo",2.4],["Nkhulambe","Nkhulambe",2.7],["Phalombe Boma","Mkhumba",3.3],["Phodogoma","Nazombe",3.1],["Tinyade","Mkhumba",4.5]
+  ].map(([name,ta,km]) => ({name,ta,km,risk:"High",centre:null}));
+  const backendTotals = backendSummary.summary || {};
+  const centreFeatures = Array.from({length: Number(backendTotals.total_potential_evacuation_centres) || 0}, () =>
+    ({properties:{type:"Demonstration candidate",status:"Requires verification"}}));
+  return buildDashboard({settlements:{features:mappedSettlements}, centres:{features:centreFeatures}, flood_zones:{features:zones}, highlighted:suppliedRiskAreas,
+    backendTotals, dataStatus:backendSummary.data_status || "",
     sources:["Existing processed GIS layers", "DCCMS Phalombe Climate Risk Map (2022)"],
     meta:{generated:"Current API data", hazard_method:"TA-level flood-risk reference, not local susceptibility"}});
 }
@@ -414,7 +433,7 @@ function renderSummary(d) {
     <div class="card summary-card">
       <div class="summary-label">${esc(c.label)}</div>
       <div class="summary-num" style="color:${c.color}">${n(c.value)}</div>
-      <div class="summary-sub">${esc(c.sub)}</div>
+    <div class="summary-sub">${esc((c.label === "Potential evacuation centres" || c.label === "Centres needing verification") && d.meta.dataStatus ? "Synthetic backend demo records; not verified Phalombe sites" : c.sub)}</div>
     </div>`).join("");
 }
 
@@ -465,15 +484,24 @@ function renderChart(d) {
 
 /* ===== Render: highlighted risk areas table ===== */
 function renderAreas(d) {
-  const rows = d.highlighted;
+  const taFilter = $("area-ta-filter").value;
+  const riskFilter = $("area-risk-filter").value;
+  const rows = d.highlighted.filter(a => (!taFilter || a.ta === taFilter) && (!riskFilter || a.risk === riskFilter));
   $("areas-body").innerHTML = rows.length ? rows.map(a => `
     <tr>
       <td class="name">${esc(a.name)}</td>
       <td>${esc(a.ta)}</td>
       <td>${a.km != null ? Number(a.km).toFixed(1) + " km" : "&mdash;"}${a.centre ? `<span class="muted">${esc(a.centre)}</span>` : ""}</td>
-      <td><span class="badge badge-high">High risk</span></td>
+      <td><span class="badge badge-${a.risk.toLowerCase()}">${esc(a.risk)} risk</span></td>
     </tr>`).join("") : '<tr><td colspan="4" class="empty">No high-risk settlements found.</td></tr>';
-  $("areas-count").textContent = rows.length + " high-risk settlements: scroll the table to see them all (nearest centre as recorded in the data)";
+  $("areas-count").textContent = `${rows.length} of ${d.highlighted.length} highlighted settlements`;
+}
+
+function setupAreaFilters(d) {
+  const select = $("area-ta-filter");
+  [...new Set(d.highlighted.map(a => a.ta))].sort().forEach(ta => select.add(new Option(ta, ta)));
+  select.addEventListener("change", () => renderAreas(d));
+  $("area-risk-filter").addEventListener("change", () => renderAreas(d));
 }
 
 /* ===== About the data dialog (text comes from the data's own metadata) ===== */
@@ -538,6 +566,7 @@ function showToast(msg) {
     renderRisk(DATA);
     renderChart(DATA);
     renderAreas(DATA);
+    setupAreaFilters(DATA);
   } catch (err) {
     console.error(err);
     $("summary-row").innerHTML = '<div class="card" style="grid-column:1/-1">Could not load the project data. Please reload the page.</div>';

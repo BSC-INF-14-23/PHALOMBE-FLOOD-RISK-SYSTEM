@@ -1,5 +1,0 @@
-settlement_id,settlement_name,centre_id,centre_name,centre_type,distance_metres,distance_km,analysis_method,data_status
-S001,Sample Settlement A,C001,Sample Centre A,School,2000.0,2.0,Straight-line distance,SYNTHETIC
-S002,Sample Settlement B,C001,Sample Centre A,School,1500.0,1.5,Straight-line distance,SYNTHETIC
-S003,Sample Settlement C,C001,Sample Centre A,School,2061.55,2.062,Straight-line distance,SYNTHETIC
-S004,Sample Settlement D,C002,Sample Centre B,Community building,1118.03,1.118,Straight-line distance,SYNTHETIC

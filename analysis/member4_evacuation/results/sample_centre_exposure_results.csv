@@ -1,4 +1,0 @@
-centre_id,centre_name,centre_type,verification_status,data_status,source,flood_zone_id,zone_name,flood_zone_risk_level,flood_exposure_status
-C001,Sample Centre A,School,Requires verification,SYNTHETIC,SYNTHETIC DEMONSTRATION DATA - NOT REAL PHALOMBE DATA,,,,No intersection with mapped sample flood zones
-C002,Sample Centre B,Community building,Requires verification,SYNTHETIC,SYNTHETIC DEMONSTRATION DATA - NOT REAL PHALOMBE DATA,,,,No intersection with mapped sample flood zones
-C003,Sample Centre C,School,Requires verification,SYNTHETIC,SYNTHETIC DEMONSTRATION DATA - NOT REAL PHALOMBE DATA,,,,No intersection with mapped sample flood zones
