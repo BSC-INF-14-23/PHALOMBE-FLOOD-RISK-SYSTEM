@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard | Phalombe Flood Risk &amp; Evacuation Support</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<!-- Dashboard figures are loaded from the GIS API. -->
+<style>
+/* ===== Design tokens ===== */
+:root {
+  --bg: #F5F7FA; --surface: #FFFFFF; --border: #DDE2EA; --input-border: #C3CBD8;
+  --text: #14213D; --text-2: #5B6478; --text-nav: #3E4658;
+  --blue: #1D5FD1; --blue-light: #E8F0FD;
+  --red: #D93025; --orange: #F28C28; --green: #2E9E5B;
+  --radius: 8px;
+  --topbar-h: 52px;
+  --side-w: 180px;            /* width of the panel on the right of the map */
+}
+
+/* ===== Base: one page scroll only (the browser's own scrollbar) ===== */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; color: var(--text); background: var(--bg); }
+button { font: inherit; cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* ===== App shell ===== */
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+.topbar { position: sticky; top: 0; z-index: 50; height: var(--topbar-h); flex: none; display: flex; align-items: center; gap: 14px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.icon-btn { background: none; border: 0; padding: 6px; display: flex; color: var(--text); border-radius: 6px; }
+.icon-btn:hover { background: var(--bg); }
+.brand { min-width: 0; line-height: 1.2; }
+.app-name { display: block; font-weight: 700; font-size: 16px; color: var(--blue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-sub { display: block; font-size: 12px; color: var(--text-2); }
+.demo-badge { margin-left: auto; flex: none; background: #FFF1E0; color: #8A4B00; font-weight: 600; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+
+.body-row { flex: 1; display: flex; align-items: stretch; min-width: 0; }
+.side-wrap { flex: none; width: 200px; transition: width .2s ease; }
+.sidebar { position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); width: 100%; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--border); padding: 12px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 4px; border-radius: var(--radius); color: var(--text-nav); font-weight: 500; text-decoration: none; white-space: nowrap; overflow: hidden; background: none; border: 0; width: 100%; text-align: left; }
+.nav-item:hover { background: var(--bg); }
+.nav-item.active { background: var(--blue-light); color: var(--blue); font-weight: 600; }
+.nav-item svg { flex: none; }
+.nav-about { margin-top: auto; border-top: 1px solid var(--border); padding-top: 14px; border-radius: 0; }
+
+.rail .side-wrap { width: 64px; }
+.rail .nav-item span { display: none; }
+.rail.menu-open .sidebar { position: fixed; top: var(--topbar-h); left: 0; width: 230px; z-index: 40; box-shadow: 6px 0 24px rgba(20,33,61,.18); }
+.rail.menu-open .nav-item span { display: inline; }
+.scrim { display: none; position: fixed; inset: var(--topbar-h) 0 0 0; z-index: 30; background: rgba(20,33,61,.35); }
+.rail.menu-open .scrim { display: block; }
+
+.main { flex: 1; min-width: 0; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.footer { height: 28px; flex: none; display: flex; align-items: center; padding: 0 16px; background: var(--surface); border-top: 1px solid var(--border); font-size: 12px; color: var(--text-2); }
+
+/* ===== Components ===== */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+.card-title { font-weight: 600; font-size: 14px; margin: 0; }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.card-sub { font-size: 12px; color: var(--text-2); }
+.link { color: var(--blue); font-weight: 600; font-size: 13px; text-decoration: none; background: none; border: 0; padding: 0; }
+.link:hover { text-decoration: underline; }
+.badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.badge-high { background: #FDE8E6; color: #A5221A; }
+.badge-medium { background: #FFF1E0; color: #8A4B00; }
+.badge-low { background: #E3F4EA; color: #1E6B3F; }
+.btn { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; min-height: 34px; padding: 6px 8px; border-radius: var(--radius); font-size: 12px; line-height: 1.25; font-weight: 600; text-decoration: none; border: 1px solid var(--blue); }
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: #1850B0; }
+.btn-secondary { background: #fff; color: var(--blue); }
+.btn-secondary:hover { background: var(--blue-light); }
+
+/* ===== Summary cards: one line ===== */
+.summary-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.summary-card { padding: 10px 14px; min-width: 0; }
+.summary-label { color: var(--text-2); font-size: 12px; line-height: 1.3; }
+.summary-num { font-size: 22px; font-weight: 700; line-height: 1.25; }
+.summary-sub { font-size: 11px; color: var(--text-2); line-height: 1.3; }
+
+/* ===== Map + side panel ===== */
+.middle-row { display: flex; gap: 12px; align-items: flex-start; }
+.map-frame { flex: 1; min-width: 0; position: relative; overflow: hidden; height: max(440px, calc(100vh - 190px)); border: 1px solid var(--border); border-radius: var(--radius); background: #E6ECE4; }
+.map-frame svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-note { position: absolute; right: 8px; bottom: 8px; background: rgba(255,255,255,.92); padding: 3px 8px; border-radius: 4px; font-size: 11px; color: var(--text-2); }
+.side-col { width: var(--side-w); flex: none; display: flex; flex-direction: column; gap: 12px; }
+.side-col .card { padding: 12px; }
+.side-col .card-title { font-size: 13px; margin-bottom: 8px; }
+.actions { display: flex; flex-direction: column; gap: 8px; }
+
+.risk-bar { display: flex; height: 16px; border-radius: 6px; overflow: hidden; }
+.risk-bar .seg-high { background: var(--red); }
+.risk-bar .seg-medium { background: var(--orange); }
+.risk-bar .seg-low { background: var(--green); }
+.risk-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.risk-item .name { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+.risk-item .dot { width: 9px; height: 9px; border-radius: 2px; }
+.risk-item .meta { font-size: 11px; color: var(--text-2); margin-left: 15px; }
+.risk-note { margin-top: 10px; font-size: 11px; color: var(--text-2); line-height: 1.4; }
+
+/* ===== Chart: exposed settlements by Traditional Authority ===== */
+.chart { --label-w: 100px; position: relative; padding-top: 4px; }
+.chart-grid { position: absolute; left: var(--label-w); right: 0; top: 0; bottom: 56px; pointer-events: none; }
+.chart-grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: #E6EAF0; }
+.chart-row { display: grid; grid-template-columns: var(--label-w) 1fr; align-items: center; height: 38px; }
+.chart-label { padding-right: 12px; text-align: right; font-weight: 600; font-size: 13px; color: var(--text-nav); }
+.chart-track { position: relative; height: 26px; display: flex; }
+.seg { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; overflow: hidden; }
+.seg:first-child { border-radius: 4px 0 0 4px; }
+.seg:last-child { border-radius: 0 4px 4px 0; }
+.seg:only-child { border-radius: 4px; }
+.seg-high { background: var(--red); color: #fff; }
+.seg-medium { background: var(--orange); color: var(--text); }
+.seg-low { background: var(--green); color: var(--text); }
+.chart-axis { position: relative; margin-left: var(--label-w); height: 20px; margin-top: 4px; border-top: 1px solid var(--border); }
+.chart-axis span { position: absolute; top: 4px; transform: translateX(-50%); font-size: 12px; color: var(--text-2); }
+.chart-axis-title { text-align: center; font-size: 12px; color: var(--text-2); margin-top: 6px; }
+.chart-legend { display: flex; justify-content: center; gap: 16px; margin-top: 8px; font-size: 12px; color: var(--text-nav); }
+.chart-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+
+/* ===== Highlighted risk areas table ===== */
+.table-wrap { max-height: 360px; overflow: auto; }   /* change 360px to show more or fewer rows */
+table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); color: var(--text-2); font-size: 12px; font-weight: 600; padding: 8px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+tbody td { padding: 9px 8px; border-bottom: 1px solid #EEF1F6; }
+tbody tr:last-child td { border-bottom: 0; }
+td.name { font-weight: 500; }
+td .muted { color: var(--text-2); font-size: 12px; margin-left: 6px; }
+.table-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--text-2); }
+.empty { padding: 16px 0; color: var(--text-2); }
+
+/* ===== About dialog ===== */
+dialog { max-width: 560px; width: calc(100% - 32px); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; color: var(--text); }
+dialog::backdrop { background: rgba(20,33,61,.4); }
+dialog h2 { margin: 0 0 10px; font-size: 17px; }
+dialog h3 { margin: 16px 0 6px; font-size: 13px; }
+dialog p, dialog li { font-size: 13px; line-height: 1.5; color: var(--text-nav); margin: 0 0 6px; }
+dialog ul { margin: 0; padding-left: 18px; }
+.dialog-close { margin-top: 16px; width: auto; padding: 0 18px; }
+
+.toast { position: fixed; left: 50%; bottom: 44px; transform: translateX(-50%); background: var(--text); color: #fff; padding: 10px 16px; border-radius: var(--radius); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s ease; z-index: 60; }
+.toast.show { opacity: 1; }
+
+/* ===== Responsive ===== */
+@media (max-width: 900px) {
+  .middle-row { flex-direction: column; align-items: stretch; }
+  .map-frame { height: 60vh; min-height: 320px; flex: none; }
+  .side-col { width: 100%; }
+  .chart { --label-w: 80px; }
+}
+@media (max-width: 760px) { .summary-row { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 680px) { .app-name { font-size: 14px; } .app-sub { display: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .side-wrap, .toast { transition: none; } }
+
+/* ===== SHARED SHELL (identical on all four pages) ===== */
+:root { --topbar-h: 52px; }
+html, body { height: auto; margin: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; color: var(--text); background: var(--bg); }
+.app { display: flex; flex-direction: column; height: auto; min-height: 100vh; padding-top: var(--topbar-h); }
+.topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 2000; height: var(--topbar-h); flex: none; display: flex; align-items: center; gap: 14px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.icon-btn { background: none; border: 0; padding: 6px; display: flex; color: var(--text); border-radius: 6px; }
+.icon-btn:hover { background: var(--bg); }
+.brand { display: block; min-width: 0; line-height: 1.2; }
+.app-name { display: block; font-weight: 700; font-size: 16px; color: var(--blue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-sub { display: block; font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.demo-badge { margin-left: auto; flex: none; background: #FFF1E0; color: #8A4B00; font-weight: 600; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+.body-row { flex: 1; display: flex; align-items: stretch; min-width: 0; min-height: auto; }
+.side-wrap { flex: none; width: 212px; transition: width .2s ease; }
+.sidebar { position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); width: 100%; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--border); padding: 12px; transition: none; }
+.nav-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; margin-bottom: 4px; border: 0; border-radius: var(--radius); background: none; color: var(--text-nav); font: inherit; font-weight: 500; text-align: left; text-decoration: none; white-space: nowrap; overflow: hidden; cursor: pointer; }
+.nav-item:hover { background: var(--bg); }
+.nav-item.active { background: var(--blue-light); color: var(--blue); font-weight: 600; }
+.nav-item svg { flex: none; }
+.nav-about { margin-top: auto; margin-bottom: 0; border-top: 1px solid var(--border); padding-top: 14px; border-radius: 0; }
+.rail .side-wrap { width: 64px; }
+.rail .nav-item span { display: none; }
+.rail.menu-open .sidebar { position: fixed; top: var(--topbar-h); left: 0; width: 230px; z-index: 1500; box-shadow: 6px 0 24px rgba(20,33,61,.18); }
+.rail.menu-open .nav-item span { display: inline; }
+.scrim { display: none; position: fixed; inset: var(--topbar-h) 0 0 0; z-index: 1400; background: rgba(20,33,61,.35); }
+.rail.menu-open .scrim { display: block; }
+.main { flex: 1; min-width: 0; padding: 16px; }
+.footer { height: 28px; flex: none; display: flex; align-items: center; padding: 0 16px; background: var(--surface); border-top: 1px solid var(--border); font-size: 12px; color: var(--text-2); }
+.toast { z-index: 2100; }
+/* map control icons must not be stretched by the map-frame svg rule */
+.map-frame .ctrl-btn svg { position: static; inset: auto; width: 16px; height: 16px; }
+@media (max-width: 680px) { .app-name { font-size: 14px; } .app-sub { display: none; } }
+
+#dashboard-leaflet {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:1;
+}
+#overview-map .map-note {
+  z-index:500;
+  pointer-events:none;
+}
+.leaflet-popup-content {
+  font-family:Inter,Arial,sans-serif;
+  font-size:12px;
+  line-height:1.5;
+}
+.leaflet-control-layers {
+  border-radius:7px;
+}
+</style>
+
+<link rel="stylesheet"
+ href="assets/leaflet/leaflet.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <button class="icon-btn" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+    </button>
+    <div class="brand">
+      <span class="app-name">Phalombe Flood Risk &amp; Evacuation Support</span>
+      <span class="app-sub">Phalombe District, Malawi</span>
+    </div>
+    <span class="demo-badge" title="DCCMS 2022 Traditional Authority reference classes; not local susceptibility">TA RISK REFERENCE</span>
+  </header>
+
+  <div class="body-row">
+    <div class="side-wrap">
+      <nav class="sidebar" id="sidebar" aria-label="Main navigation">
+        <a class="nav-item active" href="index.html" title="Dashboard" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"></path></svg>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-item" href="flood-map.html" title="Flood Risk Map">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"></path></svg>
+          <span>Flood Risk Map</span>
+        </a>
+        <a class="nav-item" href="evacuation-centres.html" title="Evacuation Centres">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"></path></svg>
+          <span>Evacuation Centres</span>
+        </a>
+        <a class="nav-item" href="evacuation-planning.html" title="Evacuation Planning">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          <span>Evacuation Planning</span>
+        </a>
+        <button class="nav-item nav-about" id="about-btn" type="button" title="About the data">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+          <span>About the data</span>
+        </button>
+      </nav>
+    </div>
+    <div class="scrim" id="scrim"></div>
+
+    <main class="main" id="page-dashboard">
+
+      <!-- 1. Summary cards (filled from the data) -->
+      <section class="summary-row" id="summary-row" aria-label="Summary"></section>
+
+      <!-- 2. Map (sample picture until Leaflet is added) + side panel -->
+      <section class="middle-row">
+        <div class="map-frame" id="overview-map" role="img" aria-label="Interactive map of Phalombe District"><div id="dashboard-leaflet" aria-label="Interactive map of Phalombe District"></div><div class="map-note">30 m modelled relative susceptibility | DCCMS TA reference | mapped GIS features</div>
+        </div>
+
+        <aside class="side-col">
+          <div class="card">
+            <h2 class="card-title">TA reference classes</h2>
+            <div class="risk-bar" id="risk-bar" role="img" aria-label="Villages by flood-risk class"></div>
+            <div class="risk-list" id="risk-list"></div>
+            <div class="risk-note">DCCMS 2022 Traditional Authority reference classes. Not local susceptibility or observed inundation.</div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Quick actions</h2>
+            <div class="actions">
+              <a class="btn btn-primary" href="flood-map.html">Open flood risk map</a>
+              <a class="btn btn-secondary" href="evacuation-centres.html">Browse evacuation centres</a>
+              <a class="btn btn-secondary" href="evacuation-planning.html">Plan an evacuation</a>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- 3. Chart: updates from the data -->
+      <section class="card" aria-label="Exposed settlements by Traditional Authority">
+        <div class="card-head">
+          <h2 class="card-title">Exposed settlements by Traditional Authority</h2>
+          <span class="card-sub">Count of villages per risk class</span>
+        </div>
+        <div id="ta-chart"></div>
+      </section>
+
+      <!-- 4. Highlighted risk areas -->
+      <section class="card" aria-label="Highlighted risk areas">
+        <div class="card-head">
+          <h2 class="card-title">Highlighted risk areas</h2>
+          <a class="link" href="flood-map.html">View all on map</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Settlement</th><th>Traditional Authority</th><th>Nearest centre</th><th>Risk</th></tr></thead>
+            <tbody id="areas-body"></tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span id="areas-count"></span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">University prototype, decision-support only, not for live emergency use.</footer>
+</div>
+
+<dialog id="about-dialog" aria-labelledby="about-title"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Dashboard summaries are derived from the same processed GIS files as the maps. */
+const CONFIG = { API_BASE: "/api/gis" };
+const LEVELS = ["High", "Medium", "Low"];
+const COLORS = { High: "#D93025", Medium: "#F28C28", Low: "#2E9E5B" };
+
+/* ===== Turn the raw project data into dashboard figures ===== */
+function buildDashboard(d) {
+  const st = d.settlements.features.map(f => f.properties);
+  const centres = d.centres.features.map(f => f.properties);
+  const zones = d.flood_zones.features.map(f => f.properties);
+
+  const risk = {};
+  LEVELS.forEach(l => {
+    const z = zones.find(p => p.risk_class === l);
+    risk[l] = { villages: st.filter(p => p.risk_class === l).length, area: z ? z.area_km2 : null, method: z ? z.method : "" };
+  });
+
+  const taNames = [...new Set(st.map(p => p.ta))];
+  const byTA = taNames.map(name => {
+    const row = { name, High: 0, Medium: 0, Low: 0 };
+    st.filter(p => p.ta === name).forEach(p => { if (row[p.risk_class] !== undefined) row[p.risk_class]++; });
+    row.total = row.High + row.Medium + row.Low;
+    return row;
+  }).filter(r => r.total > 0).sort((a, b) => b.total - a.total);
+
+  const highlighted = st.filter(p => p.risk_class === "High")
+    .map(p => ({ name: p.name, ta: p.ta, km: p.nearest_centre_km, centre: p.nearest_centre }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const sources = new Set(d.sources || []);
+  Object.keys(d).forEach(k => { if (d[k] && d[k].features) d[k].features.forEach(f => f.properties.source && sources.add(f.properties.source)); });
+
+  return {
+    totals: {
+      settlements: st.length,
+      exposed: st.filter(p => p.in_risk_zone).length,
+      taCount: taNames.length,
+      centres: centres.length,
+      allSchools: centres.every(c => /school/i.test(c.type)),
+      centresExposed: centres.filter(c => c.status === "Potentially flood-exposed").length,
+      needVerification: centres.filter(c => c.status === "Requires verification").length,
+      verified: centres.filter(c => c.status === "Verified suitable").length
+    },
+    risk, byTA, highlighted,
+    meta: { generated: d.meta && d.meta.generated, method: d.meta && d.meta.hazard_method, sources: [...sources] }
+  };
+}
+
+/* ===== Data access: swap for Flask here, nothing else changes ===== */
+async function getDashboardData() {
+  const names = ["settlements", "administrative-areas", "flood-risk"];
+  const responses = await Promise.all(names.map(async name => {
+    const response = await fetch(`${CONFIG.API_BASE}/${name}`);
+    if (!response.ok) throw new Error(`Could not load ${name} (HTTP ${response.status})`);
+    return response.json();
+  }));
+  const [settlements, areas, risks] = responses;
+  const byCode = new Map((risks.features || []).map(f => [f.properties.adm3_pcode, f.properties]));
+  const areaProps = new Map((areas.features || []).map(f => [f.properties.adm3_pcode, f.properties]));
+  const mappedSettlements = (settlements.features || []).map(f => {
+    const p = f.properties || {}, a = areaProps.get(p.adm3_pcode) || {}, r = byCode.get(p.adm3_pcode) || {};
+    return {properties: {name: p.name || "Unnamed settlement", ta: p.adm3_name || a.adm3_name || "Unknown area",
+      risk_class: r.flood_risk || p.flood_risk || "Unknown", in_risk_zone: Boolean(r.flood_risk || p.flood_risk),
+      nearest_centre: null, nearest_centre_km: null, source: p.source || "Existing processed settlement layer"}};
+  });
+  const zones = (risks.features || []).map(f => ({properties: {...f.properties, risk_class:f.properties.flood_risk,
+    area_km2:f.properties.area_sqkm, method:"TA-level DCCMS reference classification (2022); not a local flood extent."}}));
+  return buildDashboard({settlements:{features:mappedSettlements}, centres:{features:[]}, flood_zones:{features:zones},
+    sources:["Existing processed GIS layers", "DCCMS Phalombe Climate Risk Map (2022)"],
+    meta:{generated:"Current API data", hazard_method:"TA-level flood-risk reference, not local susceptibility"}});
+}
+
+/* ===== Helpers ===== */
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+const $ = id => document.getElementById(id);
+const n = v => Number(v).toLocaleString("en");
+let DATA = null;
+
+/* ===== Render: summary cards ===== */
+function renderSummary(d) {
+  const t = d.totals;
+  const pct = t.settlements ? Math.round(t.exposed / t.settlements * 100) : 0;
+  const cards = [
+    { label: "Mapped settlements", value: t.settlements, color: "#14213D",
+      sub: "Villages across " + t.taCount + " Traditional Authorities" },
+    { label: "Settlements in flood-risk zones", value: t.exposed, color: "#A5221A",
+      sub: pct + "% of villages: " + d.risk.High.villages + " high, " + d.risk.Medium.villages + " medium, " + d.risk.Low.villages + " low" },
+    { label: "Potential evacuation centres", value: t.centres, color: "#1D5FD1",
+      sub: (t.allSchools ? "Schools, " : "") + t.centresExposed + " of them potentially flood-exposed" },
+    { label: "Centres needing verification", value: t.needVerification, color: "#8A4B00",
+      sub: t.verified === 0 ? "None verified as safe yet" : t.verified + " verified suitable" }
+  ];
+  $("summary-row").innerHTML = cards.map(c => `
+    <div class="card summary-card">
+      <div class="summary-label">${esc(c.label)}</div>
+      <div class="summary-num" style="color:${c.color}">${n(c.value)}</div>
+      <div class="summary-sub">${esc(c.sub)}</div>
+    </div>`).join("");
+}
+
+/* ===== Render: risk classes (side panel) ===== */
+function renderRisk(d) {
+  $("risk-bar").innerHTML = LEVELS.map(l =>
+    `<div class="seg-${l.toLowerCase()}" style="flex:${d.risk[l].villages}" title="${l}: ${d.risk[l].villages} villages"></div>`).join("");
+  $("risk-list").innerHTML = LEVELS.map(l => {
+    const r = d.risk[l];
+    return `<div class="risk-item">
+      <div class="name"><span class="dot" style="background:${COLORS[l]}"></span>${l}</div>
+      <div class="meta">${n(r.villages)} villages${r.area != null ? " &middot; " + r.area + " km&sup2;" : ""}</div>
+    </div>`;
+  }).join("");
+}
+
+/* ===== Render: stacked bar chart, drawn entirely from the data ===== */
+function niceStep(max) {
+  const raw = Math.max(max, 1) / 7;
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  return [1, 2, 5, 10].map(m => m * pow).find(s => s >= raw);
+}
+function renderChart(d) {
+  const box = $("ta-chart");
+  if (!d.byTA.length) { box.innerHTML = '<div class="empty">No settlements in flood-risk zones.</div>'; return; }
+  const max = Math.max(...d.byTA.map(r => r.total));
+  const step = niceStep(max);
+  const axisMax = Math.ceil(max / step) * step;
+  const ticks = [];
+  for (let v = 0; v <= axisMax; v += step) ticks.push(v);
+  const pos = v => (v / axisMax * 100) + "%";
+
+  const rows = d.byTA.map(r => {
+    const segs = LEVELS.filter(l => r[l] > 0).map(l =>
+      `<div class="seg seg-${l.toLowerCase()}" style="width:${pos(r[l])}" title="${esc(r.name)}: ${r[l]} ${l.toLowerCase()}"></div>`).join("");
+    return `<div class="chart-row" role="img" aria-label="${esc(r.name)}: ${r.High} high, ${r.Medium} medium, ${r.Low} low">
+      <div class="chart-label">${esc(r.name)}</div><div class="chart-track">${segs}</div></div>`;
+  }).join("");
+
+  box.innerHTML = `<div class="chart">
+      <div class="chart-grid">${ticks.map(v => `<i style="left:${pos(v)}"></i>`).join("")}</div>
+      ${rows}
+      <div class="chart-axis">${ticks.map(v => `<span style="left:${pos(v)}">${v}</span>`).join("")}</div>
+      <div class="chart-axis-title">Villages in risk zones</div>
+      <div class="chart-legend">${LEVELS.map(l => `<span><i style="background:${COLORS[l]}"></i>${l}</span>`).join("")}</div>
+    </div>`;
+}
+
+/* ===== Render: highlighted risk areas table ===== */
+function renderAreas(d) {
+  const rows = d.highlighted;
+  $("areas-body").innerHTML = rows.length ? rows.map(a => `
+    <tr>
+      <td class="name">${esc(a.name)}</td>
+      <td>${esc(a.ta)}</td>
+      <td>${a.km != null ? Number(a.km).toFixed(1) + " km" : "&mdash;"}${a.centre ? `<span class="muted">${esc(a.centre)}</span>` : ""}</td>
+      <td><span class="badge badge-high">High risk</span></td>
+    </tr>`).join("") : '<tr><td colspan="4" class="empty">No high-risk settlements found.</td></tr>';
+  $("areas-count").textContent = rows.length + " high-risk settlements: scroll the table to see them all (nearest centre as recorded in the data)";
+}
+
+/* ===== About the data dialog (text comes from the data's own metadata) ===== */
+function openAbout() {
+  const d = DATA, dlg = $("about-dialog");
+  let html = '<h2 id="about-title">About the data</h2>';
+  if (d) {
+    html += '<h3>How flood-risk zones were made</h3>' +
+      '<p>' + esc(d.meta.method || "Method not recorded.") + '</p><ul>' +
+      LEVELS.map(l => `<li><b>${l}:</b> ${esc(d.risk[l].method || "")}${d.risk[l].area != null ? " (" + d.risk[l].area + " km&sup2;)" : ""}</li>`).join("") + '</ul>' +
+      '<h3>Please note</h3>' +
+      '<p>The risk classes are a provisional proxy for exposure to rivers and Lake Chilwa. They are not an official flood extent. No evacuation centre has been field-verified as suitable, so every centre needs checking before it is relied on.</p>' +
+      '<h3>Sources</h3><ul>' + d.meta.sources.map(s => `<li>${esc(s)}</li>`).join("") + '</ul>' +
+      (d.meta.generated ? `<h3>Data generated</h3><p>${esc(d.meta.generated)}</p>` : "");
+  } else {
+    html += '<p>The data file has not been loaded.</p>';
+  }
+  html += '<button class="btn btn-primary dialog-close" id="about-close">Close</button>';
+  dlg.innerHTML = html;
+  $("about-close").addEventListener("click", () => dlg.close());
+  setMenuOpen(false);
+  dlg.showModal();
+}
+$("about-btn").addEventListener("click", openAbout);
+$("about-dialog").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+/* ===== Menu behaviour =====
+   Wide screens (over 1280px): sidebar is open; the menu button shrinks it to icons.
+   Narrower screens: sidebar is an icon rail; the menu button opens the full list on top. */
+const app = $("app"), menuBtn = $("menu-toggle");
+const WIDE = window.matchMedia("(min-width: 1281px)");
+function setMenuOpen(open) {
+  app.classList.toggle("menu-open", open);
+  menuBtn.setAttribute("aria-expanded", String(open));
+  menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+}
+function applyLayout() { app.classList.toggle("rail", !WIDE.matches); setMenuOpen(false); }
+menuBtn.addEventListener("click", () => {
+  if (WIDE.matches) app.classList.toggle("rail");
+  else setMenuOpen(!app.classList.contains("menu-open"));
+});
+$("scrim").addEventListener("click", () => setMenuOpen(false));
+document.addEventListener("keydown", e => { if (e.key === "Escape") setMenuOpen(false); });
+WIDE.addEventListener("change", applyLayout);
+applyLayout();
+
+/* ===== Toast ===== */
+let toastTimer;
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+/* ===== Init ===== */
+(async function init() {
+  try {
+    DATA = await getDashboardData();
+    renderSummary(DATA);
+    renderRisk(DATA);
+    renderChart(DATA);
+    renderAreas(DATA);
+  } catch (err) {
+    console.error(err);
+    $("summary-row").innerHTML = '<div class="card" style="grid-column:1/-1">Could not load the project data. Please reload the page.</div>';
+    showToast("Could not load the project data");
+  }
+})();
+</script>
+
+<script src="assets/leaflet/leaflet.js"></script>
+<script>
+(async function startPhalombeDashboardMap() {
+  const container = document.getElementById("dashboard-leaflet");
+
+  if (!container) {
+    console.error("Dashboard map container was not found.");
+    return;
+  }
+
+  if (!window.L) {
+    container.innerHTML =
+      '<div style="padding:20px;color:#a33">Leaflet could not load. Check your internet connection.</div>';
+    return;
+  }
+
+  const map = L.map(container, {
+    zoomControl: true,
+    preferCanvas: true
+  });
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  map.setView([-15.70, 35.67], 10);
+
+  const colors = {
+    High: "#d73027",
+    Medium: "#e76f51",
+    Low: "#f4d35e",
+    Negligible: "#7fb069",
+    Unknown: "#9aa3b2"
+  };
+
+  const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  })[c]);
+
+  async function loadLayer(name) {
+    const response = await fetch("/api/gis/" + name);
+    if (!response.ok) {
+      throw new Error(name + " returned HTTP " + response.status);
+    }
+    return response.json();
+  }
+
+  try {
+    const [boundary, admin, flood, susceptibility, settlements, waterways, waterBodies] =
+      await Promise.all([
+        loadLayer("boundary"),
+        loadLayer("administrative-areas"),
+        loadLayer("flood-risk"),
+        loadLayer("susceptibility-zones"),
+        loadLayer("settlements-susceptibility"),
+        loadLayer("waterways"),
+        loadLayer("water-bodies")
+      ]);
+
+    const overlays = {};
+
+    // DCCMS reference flood-risk classification by Traditional Authority.
+    const floodLayer = L.geoJSON(flood, {
+      style: feature => {
+        const risk = feature.properties?.flood_risk || "Unknown";
+        const color = colors[risk] || colors.Unknown;
+        return {
+          color,
+          weight: 2,
+          fillColor: color,
+          fillOpacity: 0.10
+        };
+      },
+      onEachFeature: (feature, layer) => {
+        const p = feature.properties || {};
+        layer.bindPopup(`
+          <b>${escapeHTML(p.adm3_name || "Traditional Authority")}</b><br>
+          Reference flood risk: <b>${escapeHTML(p.flood_risk || "Unknown")}</b><br>
+          Likelihood: ${escapeHTML(p.flood_likelihood || "Not stated")}<br>
+          Source: ${escapeHTML(p.risk_source || "DCCMS")}
+          (${escapeHTML(p.source_year || "2022")})<br>
+          <small>TA-level reference classification, not a precise flood boundary.</small>
+        `);
+      }
+    }).addTo(map);
+    overlays["DCCMS TA flood-risk classes"] = floodLayer;
+
+    const susceptibilityColors = {High:"#d73027", Medium:"#fc8d59", Low:"#fee08b"};
+    const susceptibilityLayer = L.geoJSON(susceptibility, {
+      renderer: L.canvas({padding:0.2}),
+      style: feature => { const p=feature.properties||{}, color=susceptibilityColors[p.susceptibility]||"#9aa3b2";
+        return {color,weight:0.35,fillColor:color,fillOpacity:0.42}; },
+      onEachFeature: (feature, layer) => { const p=feature.properties||{};
+        layer.bindPopup(`<b>${escapeHTML(p.susceptibility || "Unclassified")} modelled susceptibility</b><br>Zone area: ${escapeHTML(p.area_ha || "n/a")} ha<br><small>30 m terrain model. Relative susceptibility only; not observed inundation.</small>`); }
+    }).addTo(map);
+    overlays["Modelled susceptibility zones (30 m)"] = susceptibilityLayer;
+
+    // Administrative boundaries.
+    const adminLayer = L.geoJSON(admin, {
+      style: {
+        color: "#35445c",
+        weight: 1.5,
+        fillOpacity: 0
+      },
+      onEachFeature: (feature, layer) => {
+        const p = feature.properties || {};
+        layer.bindPopup(
+          "<b>" + escapeHTML(p.adm3_name || "Traditional Authority") + "</b>"
+        );
+      }
+    }).addTo(map);
+    overlays["Traditional Authority boundaries"] = adminLayer;
+
+    // Mapped OpenStreetMap settlement points.
+    const settlementLayer = L.geoJSON(settlements, {
+      pointToLayer: (feature, latlng) => L.circleMarker(latlng, {
+        radius: 4,
+        color: "#ffffff",
+        weight: 1,
+        fillColor: "#2457a7",
+        fillOpacity: 0.95
+      }),
+      onEachFeature: (feature, layer) => {
+        const p = feature.properties || {};
+        layer.bindPopup(`
+          <b>${escapeHTML(p.name || "Unnamed settlement")}</b><br>
+          Traditional Authority: ${escapeHTML(p.adm3_name || "Not recorded")}<br>
+          Modelled susceptibility: ${escapeHTML(p.susceptibility_3class || "Unclassified")}<br>
+          TA reference risk: ${escapeHTML(p.flood_risk || "Unknown")}<br>
+          Population: ${Number(p.population) > 0
+            ? escapeHTML(p.population) : "Not recorded"}<br>
+          <small>Mapped OSM location; risk inherited from its TA.</small>
+        `);
+      }
+    }).addTo(map);
+    overlays["Mapped settlements"] = settlementLayer;
+
+    // Waterways.
+    const waterwayLayer = L.geoJSON(waterways, {
+      style: {
+        color: "#279bd1",
+        weight: 2,
+        opacity: 0.9
+      },
+      onEachFeature: (feature, layer) => {
+        const p = feature.properties || {};
+        layer.bindPopup(
+          "<b>" + escapeHTML(p.name || "Unnamed waterway") +
+          "</b><br>Type: " + escapeHTML(p.fclass || "Waterway")
+        );
+      }
+    });
+    overlays["Waterways"] = waterwayLayer;
+
+    // Water bodies.
+    const waterBodyLayer = L.geoJSON(waterBodies, {
+      style: {
+        color: "#168ac2",
+        weight: 1.5,
+        fillColor: "#52b8e8",
+        fillOpacity: 0.45
+      }
+    });
+    overlays["Water bodies"] = waterBodyLayer;
+
+    L.control.layers(null, overlays, {
+      collapsed: false,
+      position: "topright"
+    }).addTo(map);
+
+    // District boundary and automatic map extent.
+    const boundaryLayer = L.geoJSON(boundary, {
+      style: {
+        color: "#172b4d",
+        weight: 3,
+        fillOpacity: 0
+      }
+    }).addTo(map);
+
+    const bounds = boundaryLayer.getBounds();
+    if (bounds.isValid()) {
+      map.fitBounds(bounds, { padding: [25, 25] });
+    }
+
+    // Map legend.
+    const legend = L.control({ position: "bottomleft" });
+    legend.onAdd = function() {
+      const div = L.DomUtil.create("div");
+      div.style.cssText =
+        "background:white;padding:10px 12px;border-radius:7px;" +
+        "box-shadow:0 1px 6px #0003;font:12px/1.8 Arial,sans-serif";
+      div.innerHTML = `
+        <b>TA reference flood risk</b><br>
+        <span style="color:${colors.Medium}">●</span> Medium<br>
+        <span style="color:${colors.Low}">●</span> Low<br>
+        <span style="color:${colors.Negligible}">●</span> Negligible<br>
+        <span style="color:#2457a7">●</span> Mapped settlement
+      `;
+      return div;
+    };
+    legend.addTo(map);
+
+    // Resize correctly when the dashboard layout changes.
+    setTimeout(() => map.invalidateSize(), 300);
+    window.addEventListener("resize", () => map.invalidateSize());
+
+    console.log("Dashboard Leaflet map loaded:", {
+      boundary: boundary.features?.length || 0,
+      administrativeAreas: admin.features?.length || 0,
+      floodRiskAreas: flood.features?.length || 0,
+      settlements: settlements.features?.length || 0,
+      waterways: waterways.features?.length || 0,
+      waterBodies: waterBodies.features?.length || 0
+    });
+
+  } catch (error) {
+    console.error("Dashboard map loading failed:", error);
+    container.innerHTML =
+      '<div style="padding:18px;color:#a33;background:white">' +
+      '<b>Map data could not be loaded.</b><br>' +
+      escapeHTML(error.message) +
+      '</div>';
+  }
+})();
+</script>
+
+</body>
+</html>
