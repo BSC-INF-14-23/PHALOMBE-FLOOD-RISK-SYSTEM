@@ -1,0 +1,6 @@
+
+Flask
+Flask-Cors
+GeoPandas
+Shapely
+Pyogrio

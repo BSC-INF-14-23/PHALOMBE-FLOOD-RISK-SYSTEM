@@ -1,0 +1,6 @@
+check,expectation,value,status,note
+WorldCover herbaceous wetland in High/Very High,>= 0.50 of wetland pixels,1.0,PASS,
+Slopes > 15 deg in High/Very High,<= 0.05,0.0,PASS,
+Enrichment of High/VH within 100 m of modelled drainage network,ratio > 1.5,1.818,PASS,
+Median HAND decreases with hazard class,monotonic decrease,,PASS,"median HAND (VL..VH): 102.8, 23.2, 8.4, 2.6, 0.6"
+Enrichment of High/VH on JRC seasonally-inundated fringe,ratio > 1.5,1.867,PASS,Observed surface-water fringe; not a flood-event extent.

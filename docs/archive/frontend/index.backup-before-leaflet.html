@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard | Phalombe Flood Risk &amp; Evacuation Support</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<!-- Project data, built into this page so it always loads (no extra file needed).
+     This is a compact copy of phalombe-data.js (attributes only, no map shapes). -->
+<script>
+window.PHALOMBE_DATA={"meta":{"generated":"2026-11-27","hazard_method":"Provisional multi-ring buffer proxy around rivers and Lake Chilwa (not an official flood extent)"},"settlements":{"features":[{"properties":{"id":"S001","name":"Mpoka","ta":"Jenala","risk_class":"High","in_risk_zone":true,"nearest_centre":"Dzanjo","nearest_centre_km":7.51,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S002","name":"Mambo","ta":"Jenala","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Dzanjo","nearest_centre_km":5.9,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S003","name":"Kholowe","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Dzanjo","nearest_centre_km":4.57,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S004","name":"Chimombo","ta":"Jenala","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Dzanjo","nearest_centre_km":3.16,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S005","name":"Marilo","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Dzanjo","nearest_centre_km":1.89,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S006","name":"Nakhalamba","ta":"Jenala","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Dzanjo","nearest_centre_km":3.42,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S007","name":"Dzanjo (A)","ta":"Jenala","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Dzanjo","nearest_centre_km":3.03,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S008","name":"Dzanjo (B)","ta":"Jenala","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Dzanjo","nearest_centre_km":4.27,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S009","name":"Njobvu (A)","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Dzanjo","nearest_centre_km":1.76,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S010","name":"Njobvu (B)","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Mileme School","nearest_centre_km":1.52,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S011","name":"Maliro","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Mileme School","nearest_centre_km":0.16,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S012","name":"Phutheya","ta":"Jenala","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Mileme School","nearest_centre_km":1.87,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S013","name":"Mulima","ta":"Jenala","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Mileme School","nearest_centre_km":3.45,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S014","name":"Nganjo","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Mileme School","nearest_centre_km":1.31,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S015","name":"Chabwera","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Mileme School","nearest_centre_km":1.93,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S016","name":"Kasonya","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Dzanjo","nearest_centre_km":4.42,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S017","name":"Dzuwa","ta":"Jenala","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Chitekesa","nearest_centre_km":3.23,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S018","name":"Chiteketsa","ta":"Jenala","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Chitekesa","nearest_centre_km":0.29,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S019","name":"Chirombo","ta":"Jenala","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Mianga School","nearest_centre_km":1.42,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S020","name":"Chibisa","ta":"Jenala","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Mianga School","nearest_centre_km":0.6,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S021","name":"Mkomela Mutoliwa","ta":"Jenala","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Mianga School","nearest_centre_km":1.77,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S022","name":"Finya","ta":"Jenala","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Mianga School","nearest_centre_km":2.2,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S023","name":"Nampina","ta":"Jenala","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Baani School","nearest_centre_km":2.26,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S024","name":"Komihela","ta":"Jenala","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Tcheleni School","nearest_centre_km":2.49,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S025","name":"Komihela (A)","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Tcheleni School","nearest_centre_km":1.36,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S026","name":"Paulo (A)","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Tcheleni School","nearest_centre_km":1.14,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S027","name":"Komihela (B)","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Tcheleni School","nearest_centre_km":2.07,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S028","name":"Ligomeka","ta":"Jenala","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Chithumbwi School","nearest_centre_km":0.94,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S029","name":"Sigoti","ta":"Jenala","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Baani School","nearest_centre_km":3.03,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S030","name":"Gunda","ta":"Jenala","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Khongoloni CDSS","nearest_centre_km":1.23,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S031","name":"Mkhwadzi","ta":"Jenala","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Khongoloni CDSS","nearest_centre_km":0.07,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S032","name":"Mumbo (B) Mulapo","ta":"Jenala","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Nkholonje LEA School","nearest_centre_km":5.17,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S033","name":"Mumbo (A)","ta":"Jenala","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Nkholonje LEA School","nearest_centre_km":3.35,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S034","name":"Sumaili","ta":"Kaduya","risk_class":"None","in_risk_zone":false,"nearest_centre":"Nkholonje LEA School","nearest_centre_km":2.76,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S035","name":"Hamela","ta":"Kaduya","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Nkholonje LEA School","nearest_centre_km":4.02,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S036","name":"Hamela","ta":"Kaduya","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Chinolampeni CDSS","nearest_centre_km":3.21,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S037","name":"House Thunga","ta":"Kaduya","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Mpoto Primary Community School","nearest_centre_km":2.8,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S038","name":"Hapala Phwikeya","ta":"Kaduya","risk_class":"None","in_risk_zone":false,"nearest_centre":"Uthwa School","nearest_centre_km":1.21,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S039","name":"Namandawa","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Namanjerema School","nearest_centre_km":2.79,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S040","name":"Mukhawa","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Khongoloni CDSS","nearest_centre_km":1.93,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S041","name":"Saidi (A)","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Namanjerema School","nearest_centre_km":0.91,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S042","name":"Saidi (B)","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Namanjerema School","nearest_centre_km":0.61,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S043","name":"Miteketa","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Chisengeleni","nearest_centre_km":0.64,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S044","name":"Nachenya Khando","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Milonga School","nearest_centre_km":2.0,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S045","name":"Njaya","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Nyezelera School","nearest_centre_km":1.5,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S046","name":"Gulumba","ta":"Mkhumba","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Milonga School","nearest_centre_km":0.99,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S047","name":"Muthumpwa","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Milonga School","nearest_centre_km":1.79,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S048","name":"Likhurwa","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Milonga School","nearest_centre_km":2.73,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S049","name":"Mkhumpwa","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Milepe","nearest_centre_km":1.46,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S050","name":"Mwanga","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Chisungulu CDSS","nearest_centre_km":2.62,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S051","name":"Maluwa","ta":"Jenala","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Chisungulu CDSS","nearest_centre_km":1.33,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S052","name":"Chapachapa","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Chisungulu CDSS","nearest_centre_km":1.96,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S053","name":"Ndungunya","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Chisungulu CDSS","nearest_centre_km":3.38,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S054","name":"Seman","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Mvunguti School","nearest_centre_km":2.06,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S055","name":"Yala","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Mvunguti School","nearest_centre_km":0.41,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S056","name":"Namangale","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Namasoko School","nearest_centre_km":2.08,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S057","name":"Namasoko","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Namasoko School","nearest_centre_km":0.25,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S058","name":"Murukunya","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Namasoko School","nearest_centre_km":1.31,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S059","name":"Muriya Chafikana","ta":"Kaduya","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":1.74,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S060","name":"Nyenyerera (A)","ta":"Kaduya","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Nyezelera School","nearest_centre_km":1.26,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S061","name":"Nyenyerera (B)","ta":"Kaduya","risk_class":"None","in_risk_zone":false,"nearest_centre":"Nyezelera School","nearest_centre_km":2.39,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S062","name":"Joni Chalulu","ta":"Kaduya","risk_class":"High","in_risk_zone":true,"nearest_centre":"Chisengeleni","nearest_centre_km":2.69,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S063","name":"Horo","ta":"Kaduya","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Nyezelera School","nearest_centre_km":2.39,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S064","name":"Makorya (B)","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Unnamed primary school","nearest_centre_km":0.47,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S065","name":"Makorya (A)","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Unnamed primary school","nearest_centre_km":0.43,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S066","name":"Gona (A)","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Unnamed primary school","nearest_centre_km":1.51,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S067","name":"Mandanda","ta":"Kaduya","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Naminjiwa School","nearest_centre_km":2.29,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S068","name":"Mayoyo","ta":"Kaduya","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":3.68,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S069","name":"V.H. Ganeti","ta":"Kaduya","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Nasiyaya School","nearest_centre_km":2.31,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S070","name":"Sitika","ta":"Kaduya","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Nyezelera School","nearest_centre_km":4.45,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S071","name":"Chamasowa","ta":"Kaduya","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":3.54,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S072","name":"Chasi","ta":"Kaduya","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":2.89,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S073","name":"John (A)","ta":"Jenala","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Chisengeleni","nearest_centre_km":2.11,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S074","name":"Mtambalika","ta":"Kaduya","risk_class":"None","in_risk_zone":false,"nearest_centre":"Unnamed primary school","nearest_centre_km":1.07,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S075","name":"Namandwa","ta":"Jenala","risk_class":"None","in_risk_zone":false,"nearest_centre":"Chisengeleni","nearest_centre_km":2.54,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S076","name":"Mkoko","ta":"Jenala","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Uthwa School","nearest_centre_km":1.62,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S077","name":"Thuruwa (A)","ta":"Kaduya","risk_class":"None","in_risk_zone":false,"nearest_centre":"Uthwa School","nearest_centre_km":1.75,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S078","name":"Mkakhe","ta":"Kaduya","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":2.2,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S079","name":"Mkakhe (A)","ta":"Kaduya","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":1.43,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S080","name":"Mkakhe (B)","ta":"Kaduya","risk_class":"None","in_risk_zone":false,"nearest_centre":"Unnamed primary school","nearest_centre_km":0.34,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S081","name":"Mulela (B)","ta":"Kaduya","risk_class":"High","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":1.78,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S082","name":"Chabuka (B)","ta":"Kaduya","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":2.3,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S083","name":"Manasi","ta":"Kaduya","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Nasiyaya School","nearest_centre_km":1.21,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S084","name":"Thondolo Nasiyaya (C)","ta":"Kaduya","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Nasiyaya School","nearest_centre_km":1.56,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S085","name":"Filisa (A)","ta":"Kaduya","risk_class":"None","in_risk_zone":false,"nearest_centre":"Australian Primary","nearest_centre_km":1.69,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S086","name":"Kalinde (A)","ta":"Kaduya","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":2.03,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S087","name":"Mphaleya","ta":"Kaduya","risk_class":"None","in_risk_zone":false,"nearest_centre":"Mpoto Primary Community School","nearest_centre_km":2.14,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S088","name":"Komwa","ta":"Kaduya","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Mpoto Primary Community School","nearest_centre_km":1.06,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S089","name":"Amwale Rest House","ta":"Kaduya","risk_class":"None","in_risk_zone":false,"nearest_centre":"Mpoto Primary Community School","nearest_centre_km":0.35,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S090","name":"Chabe (A)","ta":"Kaduya","risk_class":"None","in_risk_zone":false,"nearest_centre":"Australian Primary","nearest_centre_km":1.36,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S091","name":"Singano","ta":"Kaduya","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Australian Primary","nearest_centre_km":0.81,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S092","name":"Namata","ta":"Kaduya","risk_class":"High","in_risk_zone":true,"nearest_centre":"Australian Primary","nearest_centre_km":2.34,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S093","name":"Mankhanamba","ta":"Kaduya","risk_class":"None","in_risk_zone":false,"nearest_centre":"Nasiyaya School","nearest_centre_km":2.12,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S094","name":"Mankhanamba (A)","ta":"Kaduya","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Nasiyaya School","nearest_centre_km":0.74,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S095","name":"Urolo (A)","ta":"Kaduya","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Namphende FP School","nearest_centre_km":0.21,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S096","name":"Nakhoro","ta":"Kaduya","risk_class":"None","in_risk_zone":false,"nearest_centre":"Namphende FP School","nearest_centre_km":1.64,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S097","name":"Sakwedwa","ta":"Kaduya","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Namphende FP School","nearest_centre_km":1.78,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S098","name":"Mateyu","ta":"Kaduya","risk_class":"High","in_risk_zone":true,"nearest_centre":"Naminjiwa School","nearest_centre_km":1.65,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S099","name":"Mateyu (A)","ta":"Kaduya","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Naminjiwa School","nearest_centre_km":0.51,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S100","name":"Nalingula (C)","ta":"Kaduya","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Namikango School","nearest_centre_km":2.24,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S101","name":"Nalingula (A)","ta":"Kaduya","risk_class":"None","in_risk_zone":false,"nearest_centre":"Namikango School","nearest_centre_km":0.66,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S102","name":"Njumwa (B)","ta":"Kaduya","risk_class":"None","in_risk_zone":false,"nearest_centre":"Naminjiwa School","nearest_centre_km":1.3,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S103","name":"Murukunye","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Unnamed primary school","nearest_centre_km":0.5,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S104","name":"Taimu","ta":"Mkhumba","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Mpasa CDSS","nearest_centre_km":1.48,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S105","name":"Dec Matekenya","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Mpasa CDSS","nearest_centre_km":1.09,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S106","name":"Muhiki","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Mwanazanga School","nearest_centre_km":1.83,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S107","name":"Mphonde Limoni","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Namasoko School","nearest_centre_km":2.44,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S108","name":"Gumera","ta":"Mkhumba","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Mvunguti School","nearest_centre_km":2.44,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S109","name":"Chimenya","ta":"Mkhumba","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Mwanazanga School","nearest_centre_km":1.52,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S110","name":"Mphasa H. Centre","ta":"Mkhumba","risk_class":"High","in_risk_zone":true,"nearest_centre":"Mwanazanga School","nearest_centre_km":1.83,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S111","name":"Namanya (B)","ta":"Mkhumba","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Namikango School","nearest_centre_km":2.12,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S112","name":"Mkwezalamba","ta":"Mkhumba","risk_class":"High","in_risk_zone":true,"nearest_centre":"Nansomba LEA School","nearest_centre_km":1.53,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S113","name":"Sakhome (A)","ta":"Kaduya","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Namikango School","nearest_centre_km":2.2,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S114","name":"Namanya (B)","ta":"Kaduya","risk_class":"None","in_risk_zone":false,"nearest_centre":"Namikango School","nearest_centre_km":1.27,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S115","name":"Sakhome (C)","ta":"Mkhumba","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Nansomba LEA School","nearest_centre_km":0.52,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S116","name":"Chiopsya","ta":"Mkhumba","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Nansomba LEA School","nearest_centre_km":1.01,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S117","name":"(A) Nachipo","ta":"Mkhumba","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Nansomba LEA School","nearest_centre_km":1.64,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S118","name":"Murike (C)","ta":"Mkhumba","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Mbembembe School","nearest_centre_km":1.26,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S119","name":"Murike (A)","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Nachitukula School","nearest_centre_km":2.22,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S120","name":"Nantapo (A)","ta":"Mkhumba","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Chimbiri LEA School","nearest_centre_km":1.32,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S121","name":"Nkwanda Mponyeni","ta":"Mkhumba","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Nachitukula School","nearest_centre_km":1.62,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S122","name":"Salanga","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Nachitukula School","nearest_centre_km":0.88,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S123","name":"Saluwati","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Ming'ambo School","nearest_centre_km":2.43,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S124","name":"Mushimwa","ta":"Mkhumba","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Ming'ambo School","nearest_centre_km":1.33,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S125","name":"Julius","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Naminga School","nearest_centre_km":0.33,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S126","name":"Manjalende","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Ming'ambo School","nearest_centre_km":0.74,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S127","name":"Nampwarara (B)","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Ming'ambo School","nearest_centre_km":0.69,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S128","name":"Mkhumba","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Unnamed primary school","nearest_centre_km":2.16,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S129","name":"Khanaja","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Mwanyenga School","nearest_centre_km":2.06,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S130","name":"Waluma","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Mwanyenga School","nearest_centre_km":1.03,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S131","name":"Waruma","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Chimbiri LEA School","nearest_centre_km":1.23,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S132","name":"Mphipa (A)","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Chimbiri LEA School","nearest_centre_km":0.81,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S133","name":"Mphipa","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Chimbiri LEA School","nearest_centre_km":1.38,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S134","name":"Khanaja [A]","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Khanaja School","nearest_centre_km":1.09,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S135","name":"Khanaja [B]","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Khanaja School","nearest_centre_km":1.87,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S136","name":"Khanaja [C]","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Khanaja School","nearest_centre_km":1.18,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S137","name":"[B]","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Unnamed primary school","nearest_centre_km":1.3,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S138","name":"Kazombo","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Khanaja School","nearest_centre_km":3.41,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S139","name":"Mpambachulu","ta":"Mkhumba","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Khanaja School","nearest_centre_km":3.0,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S140","name":"Makhanyera","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Chazinga School","nearest_centre_km":2.9,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S141","name":"Wanyiwa","ta":"Mkhumba","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Chilayeni School","nearest_centre_km":0.89,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S142","name":"Nyambalo","ta":"Mkhumba","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Chilayeni School","nearest_centre_km":0.45,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S143","name":"Makwete","ta":"Mkhumba","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Chilayeni School","nearest_centre_km":1.26,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S144","name":"Mangoza Makolera","ta":"Mkhumba","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Chazinga School","nearest_centre_km":0.42,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S145","name":"Pathewe","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Chazinga School","nearest_centre_km":1.94,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S146","name":"Kuchombe","ta":"Mkhumba","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Chazinga School","nearest_centre_km":3.14,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S147","name":"Phunduma","ta":"Mkhumba","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Chazinga School","nearest_centre_km":0.81,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S148","name":"Tinyade","ta":"Mkhumba","risk_class":"High","in_risk_zone":true,"nearest_centre":"Chazinga School","nearest_centre_km":4.45,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S149","name":"Romoliwa","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Unnamed primary school","nearest_centre_km":0.98,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S150","name":"Holly Family","ta":"Mkhumba","risk_class":"None","in_risk_zone":false,"nearest_centre":"Mbembembe School","nearest_centre_km":1.53,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S151","name":"Mpheni","ta":"Mkhumba","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":0.68,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S152","name":"Helepa","ta":"Mkhumba","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Nansomba LEA School","nearest_centre_km":1.34,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S153","name":"Milambo","ta":"Mkhumba","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":2.38,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S154","name":"Nachamba","ta":"Mkhumba","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Holy Family CDSS","nearest_centre_km":1.19,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S155","name":"Chingwalu","ta":"Mkhumba","risk_class":"High","in_risk_zone":true,"nearest_centre":"Holy Family CDSS","nearest_centre_km":2.21,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S156","name":"Karama","ta":"Mkhumba","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Mpata School","nearest_centre_km":0.87,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S157","name":"Kadewele","ta":"Mkhumba","risk_class":"High","in_risk_zone":true,"nearest_centre":"Mpata School","nearest_centre_km":1.2,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S158","name":"Ganeti","ta":"Kaduya","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Nasiyaya School","nearest_centre_km":3.04,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S159","name":"Nasiyo","ta":"Kaduya","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Nasiyaya School","nearest_centre_km":3.64,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S160","name":"Nyezelera","ta":"Mkhumba","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":2.72,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S161","name":"Bokosa","ta":"Kaduya","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Mpata School","nearest_centre_km":4.87,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S162","name":"Mapuzi","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Nkholonje LEA School","nearest_centre_km":4.41,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S163","name":"Pherere Valani","ta":"Chiwalo","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Makhanga School","nearest_centre_km":1.98,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S164","name":"Ndalama","ta":"Chiwalo","risk_class":"High","in_risk_zone":true,"nearest_centre":"Makhanga School","nearest_centre_km":2.37,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S165","name":"Bwana","ta":"Chiwalo","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Makhanga School","nearest_centre_km":3.43,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S166","name":"Mnetcha","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Mwimba School","nearest_centre_km":3.79,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S167","name":"Motcha","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Nambazo School","nearest_centre_km":1.95,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S168","name":"Muwa","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Nambazo School","nearest_centre_km":0.99,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S169","name":"Nambwale","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Nambazo School","nearest_centre_km":1.6,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S170","name":"Chimbalanga","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Makhanga School","nearest_centre_km":2.3,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S171","name":"Chiwalo","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Dindi School","nearest_centre_km":2.63,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S172","name":"Nachapa","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Dindi School","nearest_centre_km":1.77,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S173","name":"Nthenda","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Dindi School","nearest_centre_km":1.17,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S174","name":"Mang'anda","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Dindi School","nearest_centre_km":1.35,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S175","name":"Ntemanyama","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Nkholonje LEA School","nearest_centre_km":1.46,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S176","name":"Mtemanyani","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Nkholonje LEA School","nearest_centre_km":1.32,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S177","name":"Nambera","ta":"Chiwalo","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Chinolampeni CDSS","nearest_centre_km":1.67,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S178","name":"Thombozi Wanera","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Lihaka School","nearest_centre_km":2.25,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S179","name":"Vokiwa","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Nambazo School","nearest_centre_km":2.89,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S180","name":"Chinani","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Nambazo School","nearest_centre_km":2.41,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S181","name":"Halema","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Nambazo School","nearest_centre_km":1.43,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S182","name":"Sanjira","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Nambazo School","nearest_centre_km":1.06,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S183","name":"Makhuvi","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Nambazo School","nearest_centre_km":2.28,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S184","name":"Mwazozo Mpinda","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Lihaka School","nearest_centre_km":2.13,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S185","name":"Nahipa Henery","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Chinolampeni CDSS","nearest_centre_km":0.92,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S186","name":"Mulekuwa","ta":"Chiwalo","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Chinolampeni CDSS","nearest_centre_km":0.54,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S187","name":"Masache","ta":"Chiwalo","risk_class":"High","in_risk_zone":true,"nearest_centre":"Chinolampeni CDSS","nearest_centre_km":3.15,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S188","name":"A Mahipa","ta":"Chiwalo","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Chingozi School","nearest_centre_km":3.87,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S189","name":"Ngwiri","ta":"Chiwalo","risk_class":"None","in_risk_zone":false,"nearest_centre":"Chingozi School","nearest_centre_km":0.29,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S190","name":"Nsolo Muhowa","ta":"Nazombe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Chinolampeni CDSS","nearest_centre_km":6.31,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S191","name":"Maloya","ta":"Nazombe","risk_class":"High","in_risk_zone":true,"nearest_centre":"Mpoto Primary Community School","nearest_centre_km":4.67,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S192","name":"Likangala","ta":"Nazombe","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Mpoto Primary Community School","nearest_centre_km":1.94,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S193","name":"Nowa","ta":"Nazombe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Mangazi School","nearest_centre_km":2.74,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S194","name":"Mbobo","ta":"Nazombe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Mangazi School","nearest_centre_km":1.16,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S195","name":"Nanseta Mangazi","ta":"Nazombe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Mangazi School","nearest_centre_km":0.38,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S196","name":"Bwanali","ta":"Nazombe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Longwe School","nearest_centre_km":1.47,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S197","name":"Njima","ta":"Nazombe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Luwani School","nearest_centre_km":1.72,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S198","name":"M'mwala","ta":"Nazombe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Mangazi School","nearest_centre_km":1.68,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S199","name":"Njima B","ta":"Nazombe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Luwani School","nearest_centre_km":0.78,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S200","name":"Dzuwawo","ta":"Nazombe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Chitawotawo School","nearest_centre_km":2.0,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S201","name":"Nankhaule Thowa","ta":"Nazombe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Chitawotawo School","nearest_centre_km":0.67,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S202","name":"Sapali","ta":"Nazombe","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Nambiti School","nearest_centre_km":1.71,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S203","name":"Mbeza Mwalala","ta":"Nazombe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Siyamanda School","nearest_centre_km":0.5,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S204","name":"Wera","ta":"Nazombe","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Chitawotawo School","nearest_centre_km":1.89,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S205","name":"Wera","ta":"Nazombe","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Siyamanda School","nearest_centre_km":0.74,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S206","name":"Nambiti","ta":"Nazombe","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Nambiti School","nearest_centre_km":0.24,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S207","name":"Mwazule","ta":"Nazombe","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Nambiti School","nearest_centre_km":1.28,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S208","name":"Mwanakhu","ta":"Nazombe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Siyamanda School","nearest_centre_km":2.0,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S209","name":"Wowo A","ta":"Nkhulambe","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Nanyowa School","nearest_centre_km":1.94,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S210","name":"Misomali B","ta":"Nazombe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Nanyowa School","nearest_centre_km":1.85,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S211","name":"Mapondo Jojo","ta":"Nkhulambe","risk_class":"High","in_risk_zone":true,"nearest_centre":"Nkhulambe CDSS","nearest_centre_km":0.78,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S212","name":"Mureka","ta":"Nazombe","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Nkhulambe CDSS","nearest_centre_km":1.75,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S213","name":"Nanyalo","ta":"Nkhulambe","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Nanyowa School","nearest_centre_km":0.54,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S214","name":"Wowo Muluwese","ta":"Nkhulambe","risk_class":"High","in_risk_zone":true,"nearest_centre":"Chidalale LEA School","nearest_centre_km":1.63,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S215","name":"Likhura","ta":"Nkhulambe","risk_class":"High","in_risk_zone":true,"nearest_centre":"Chidalale LEA School","nearest_centre_km":0.68,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S216","name":"Kambalame","ta":"Nkhulambe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Unnamed primary school","nearest_centre_km":1.23,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S217","name":"Guziwa","ta":"Nkhulambe","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Nanyowa School","nearest_centre_km":2.56,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S218","name":"Nachuma","ta":"Nkhulambe","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":1.33,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S219","name":"Gwirima","ta":"Nkhulambe","risk_class":"High","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":2.02,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S220","name":"Nkhulambe","ta":"Nkhulambe","risk_class":"High","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":2.73,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S221","name":"Nagoli","ta":"Nkhulambe","risk_class":"High","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":2.27,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S222","name":"Manyamba","ta":"Nkhulambe","risk_class":"High","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":4.21,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S223","name":"Manyamba A","ta":"Nkhulambe","risk_class":"High","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":3.76,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S224","name":"Mmora","ta":"Nkhulambe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Unnamed primary school","nearest_centre_km":2.53,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S225","name":"Phweremwe","ta":"Nkhulambe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Unnamed primary school","nearest_centre_km":0.81,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S226","name":"Likhuza","ta":"Nkhulambe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Unnamed primary school","nearest_centre_km":0.84,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S227","name":"Katemera","ta":"Nkhulambe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Phwelemwe School","nearest_centre_km":1.42,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S228","name":"Nsiyankhuni Mtanga","ta":"Nkhulambe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Phwelemwe School","nearest_centre_km":3.13,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S229","name":"Nakonda","ta":"Nkhulambe","risk_class":"Medium","in_risk_zone":true,"nearest_centre":"Phwelemwe School","nearest_centre_km":2.24,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S230","name":"Mchenga A","ta":"Nkhulambe","risk_class":"High","in_risk_zone":true,"nearest_centre":"Phwelemwe School","nearest_centre_km":2.52,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S231","name":"Mmape Ntalava","ta":"Nkhulambe","risk_class":"High","in_risk_zone":true,"nearest_centre":"Phwelemwe School","nearest_centre_km":1.8,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S232","name":"Mwalura","ta":"Nkhulambe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Phwelemwe School","nearest_centre_km":0.69,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S233","name":"Petro","ta":"Nkhulambe","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Phwelemwe School","nearest_centre_km":1.69,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S234","name":"Naliya","ta":"Nkhulambe","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Phwelemwe School","nearest_centre_km":2.01,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S235","name":"Kaliati","ta":"Nazombe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Longwe School","nearest_centre_km":0.64,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S236","name":"Khuthuwa","ta":"Nazombe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Longwe School","nearest_centre_km":1.2,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S237","name":"Mankhonja","ta":"Nazombe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Chiringa CDSS","nearest_centre_km":2.84,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S238","name":"Zinganyama Mkuthuwa","ta":"Nazombe","risk_class":"High","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":2.31,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S239","name":"Nazombe","ta":"Nazombe","risk_class":"None","in_risk_zone":false,"nearest_centre":"Chiringa CDSS","nearest_centre_km":1.51,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S240","name":"Chiwondo","ta":"Nazombe","risk_class":"High","in_risk_zone":true,"nearest_centre":"Chiringa CDSS","nearest_centre_km":0.81,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S241","name":"Mtikhe Thomu","ta":"Nazombe","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":1.29,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S242","name":"Lolo","ta":"Nazombe","risk_class":"Low","in_risk_zone":true,"nearest_centre":"Unnamed primary school","nearest_centre_km":1.47,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S243","name":"Phodogoma","ta":"Nazombe","risk_class":"High","in_risk_zone":true,"nearest_centre":"Nambiti School","nearest_centre_km":3.06,"source":"Government of Malawi via DoDMA basemap"}},{"properties":{"id":"S244","name":"Phalombe Boma","ta":"Mkhumba","risk_class":"High","in_risk_zone":true,"nearest_centre":"Namikango School","nearest_centre_km":3.32,"source":"Government of Malawi via DoDMA basemap"}}]},"centres":{"features":[{"properties":{"id":"C001","name":"Baani School","ta":"Jenala","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C002","name":"Chazinga School","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C003","name":"Chidalale LEA School","ta":"Nkhulambe","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C004","name":"Chilayeni School","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C005","name":"Chimbiri LEA School","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C006","name":"Chinjika School","ta":"Mkhumba","type":"Primary school","status":"Potentially flood-exposed","exposure":"High","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C007","name":"Unnamed primary school","ta":"Kaduya","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C008","name":"Chitawotawo School","ta":"Nazombe","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C009","name":"Dindi School","ta":"Chiwalo","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C010","name":"Dzenje School","ta":"Kaduya","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C011","name":"Khanaja School","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C012","name":"Lihaka School","ta":"Chiwalo","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C013","name":"Makhanga School","ta":"Chiwalo","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C014","name":"Makhawani School","ta":"Nkhulambe","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C015","name":"Makuwa School","ta":"Chiwalo","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C016","name":"Malambwe School","ta":"Jenala","type":"Primary school","status":"Potentially flood-exposed","exposure":"High","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C017","name":"Mpoto Primary Community School","ta":"Kaduya","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C018","name":"Mianga School","ta":"Jenala","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C019","name":"Unnamed primary school","ta":"Kaduya","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C020","name":"Mileme School","ta":"Jenala","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C021","name":"Milonga School","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C022","name":"Ming'ambo School","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C023","name":"Chisengeleni","ta":"Jenala","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C024","name":"Monjo School","ta":"Kaduya","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C025","name":"Mphembezu School","ta":"Nazombe","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C026","name":"Mwalawamphuno School","ta":"Chiwalo","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C027","name":"Mwanga School","ta":"Jenala","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C028","name":"Unnamed primary school","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C029","name":"Nachitukula School","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C030","name":"Unnamed primary school","ta":"Nkhulambe","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C031","name":"Namanjerema School","ta":"Jenala","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C032","name":"Unnamed primary school","ta":"Nkhulambe","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C033","name":"Nambazo School","ta":"Chiwalo","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C034","name":"Naminga School","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C035","name":"Nambiti School","ta":"Nazombe","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C036","name":"Nantchewu Primary School","ta":"Kaduya","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C037","name":"Mbembembe School","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C038","name":"Nanyowa School","ta":"Nkhulambe","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C039","name":"Unnamed primary school","ta":"Nazombe","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C040","name":"Nkholonje LEA School","ta":"Chiwalo","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C041","name":"Unnamed primary school","ta":"Nkhulambe","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C042","name":"Nyezelera School","ta":"Kaduya","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C043","name":"Unnamed primary school","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C044","name":"Phwelemwe School","ta":"Nkhulambe","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C045","name":"Siyamanda School","ta":"Nazombe","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C046","name":"Tcheleni School","ta":"Jenala","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C047","name":"Thambe FP School","ta":"Nazombe","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C048","name":"Nakhwikwi School","ta":"Nkhulambe","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C049","name":"Uthwa School","ta":"Kaduya","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C050","name":"Likanani school","ta":"Nkhulambe","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C051","name":"Nalingula School","ta":"Kaduya","type":"Primary school","status":"Potentially flood-exposed","exposure":"High","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C052","name":"Mpata School","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C053","name":"Unnamed primary school","ta":"Mkhumba","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C054","name":"Mlirankhunda School","ta":"Kaduya","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C055","name":"Chithumbwi School","ta":"Jenala","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C056","name":"Mwanyenga School","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C057","name":"Michesi School","ta":"Nazombe","type":"Primary school","status":"Potentially flood-exposed","exposure":"High","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C058","name":"Mangazi School","ta":"Nazombe","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C059","name":"Luwani School","ta":"Nazombe","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C060","name":"Longwe School","ta":"Nazombe","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C061","name":"Mphembezu School","ta":"Nazombe","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C062","name":"Unnamed primary school","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C063","name":"Phaloni School","ta":"Kaduya","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C064","name":"Chingozi School","ta":"Chiwalo","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C065","name":"Mpasa CCAP School","ta":"Mkhumba","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C066","name":"Mwanazanga School","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C067","name":"Namasoko School","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C068","name":"Namikango School","ta":"Kaduya","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C069","name":"Naminjiwa School","ta":"Kaduya","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C070","name":"Ndungunya School","ta":"Jenala","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C071","name":"Mwimba School","ta":"Chiwalo","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C072","name":"Unnamed primary school","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C073","name":"Nansomba LEA School","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C074","name":"Khongoloni School","ta":"Jenala","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C075","name":"Mvunguti School","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C076","name":"Nasiyaya School","ta":"Kaduya","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C077","name":"Mpoto Primary Community School","ta":"Kaduya","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C078","name":"Milepe","ta":"Mkhumba","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C079","name":"Bona Primary School","ta":"Jenala","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C080","name":"Namphende FP School","ta":"Kaduya","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C081","name":"Mambala F.P School","ta":"Nazombe","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C082","name":"Australian Primary","ta":"Kaduya","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C083","name":"Mitekete School","ta":"Jenala","type":"Primary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C084","name":"Dzanjo","ta":"Jenala","type":"Primary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C085","name":"Chitekesa","ta":"Jenala","type":"Primary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C086","name":"Chiringa CDSS","ta":"Nazombe","type":"Secondary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C087","name":"Khongoloni CDSS","ta":"Jenala","type":"Secondary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C088","name":"Likanani CDSS","ta":"Nkhulambe","type":"Secondary school","status":"Potentially flood-exposed","exposure":"High","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C089","name":"Migowi CDSS","ta":"Kaduya","type":"Secondary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C090","name":"Mpasa CDSS","ta":"Mkhumba","type":"Secondary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C091","name":"Chisungulu CDSS","ta":"Jenala","type":"Secondary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C092","name":"Nkhulambe CDSS","ta":"Nkhulambe","type":"Secondary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C093","name":"Phalombe Secondary School","ta":"Mkhumba","type":"Secondary school","status":"Potentially flood-exposed","exposure":"High","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C094","name":"Ngozi CDSS","ta":"Kaduya","type":"Secondary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C095","name":"Michesi Secondary School","ta":"Nazombe","type":"Secondary school","status":"Potentially flood-exposed","exposure":"High","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C096","name":"Phalombe Secondary School","ta":"Mkhumba","type":"Secondary school","status":"Potentially flood-exposed","exposure":"Medium","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C097","name":"Chinolampeni CDSS","ta":"Chiwalo","type":"Secondary school","status":"Requires verification","exposure":"Outside mapped zones","source":"OpenStreetMap via DoDMA basemap"}},{"properties":{"id":"C098","name":"Holy Family CDSS","ta":"Mkhumba","type":"Secondary school","status":"Requires verification","exposure":"Low","source":"OpenStreetMap via DoDMA basemap"}}]},"flood_zones":{"features":[{"properties":{"id":"FZ-H","risk_class":"High","area_km2":249.1,"method":"≤150 m from a river or ≤1 km from Lake Chilwa"}},{"properties":{"id":"FZ-M","risk_class":"Medium","area_km2":300.0,"method":"150–400 m from a river or 1–2.5 km from Lake Chilwa"}},{"properties":{"id":"FZ-L","risk_class":"Low","area_km2":204.6,"method":"400–800 m from a river"}}]},"sources":["Government of Malawi via DoDMA basemap","Ministry of Health via DoDMA basemap","NSO & Dept of Surveys (2018) via DoDMA basemap","OpenStreetMap via DoDMA basemap","geoBoundaries gbOpen MWI ADM2"]};
+</script>
+<style>
+/* ===== Design tokens ===== */
+:root {
+  --bg: #F5F7FA; --surface: #FFFFFF; --border: #DDE2EA; --input-border: #C3CBD8;
+  --text: #14213D; --text-2: #5B6478; --text-nav: #3E4658;
+  --blue: #1D5FD1; --blue-light: #E8F0FD;
+  --red: #D93025; --orange: #F28C28; --green: #2E9E5B;
+  --radius: 8px;
+  --topbar-h: 52px;
+  --side-w: 180px;            /* width of the panel on the right of the map */
+}
+
+/* ===== Base: one page scroll only (the browser's own scrollbar) ===== */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; color: var(--text); background: var(--bg); }
+button { font: inherit; cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* ===== App shell ===== */
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+.topbar { position: sticky; top: 0; z-index: 50; height: var(--topbar-h); flex: none; display: flex; align-items: center; gap: 14px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.icon-btn { background: none; border: 0; padding: 6px; display: flex; color: var(--text); border-radius: 6px; }
+.icon-btn:hover { background: var(--bg); }
+.brand { min-width: 0; line-height: 1.2; }
+.app-name { display: block; font-weight: 700; font-size: 16px; color: var(--blue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-sub { display: block; font-size: 12px; color: var(--text-2); }
+.demo-badge { margin-left: auto; flex: none; background: #FFF1E0; color: #8A4B00; font-weight: 600; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+
+.body-row { flex: 1; display: flex; align-items: stretch; min-width: 0; }
+.side-wrap { flex: none; width: 200px; transition: width .2s ease; }
+.sidebar { position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); width: 100%; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--border); padding: 12px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 4px; border-radius: var(--radius); color: var(--text-nav); font-weight: 500; text-decoration: none; white-space: nowrap; overflow: hidden; background: none; border: 0; width: 100%; text-align: left; }
+.nav-item:hover { background: var(--bg); }
+.nav-item.active { background: var(--blue-light); color: var(--blue); font-weight: 600; }
+.nav-item svg { flex: none; }
+.nav-about { margin-top: auto; border-top: 1px solid var(--border); padding-top: 14px; border-radius: 0; }
+
+.rail .side-wrap { width: 64px; }
+.rail .nav-item span { display: none; }
+.rail.menu-open .sidebar { position: fixed; top: var(--topbar-h); left: 0; width: 230px; z-index: 40; box-shadow: 6px 0 24px rgba(20,33,61,.18); }
+.rail.menu-open .nav-item span { display: inline; }
+.scrim { display: none; position: fixed; inset: var(--topbar-h) 0 0 0; z-index: 30; background: rgba(20,33,61,.35); }
+.rail.menu-open .scrim { display: block; }
+
+.main { flex: 1; min-width: 0; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.footer { height: 28px; flex: none; display: flex; align-items: center; padding: 0 16px; background: var(--surface); border-top: 1px solid var(--border); font-size: 12px; color: var(--text-2); }
+
+/* ===== Components ===== */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+.card-title { font-weight: 600; font-size: 14px; margin: 0; }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.card-sub { font-size: 12px; color: var(--text-2); }
+.link { color: var(--blue); font-weight: 600; font-size: 13px; text-decoration: none; background: none; border: 0; padding: 0; }
+.link:hover { text-decoration: underline; }
+.badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.badge-high { background: #FDE8E6; color: #A5221A; }
+.badge-medium { background: #FFF1E0; color: #8A4B00; }
+.badge-low { background: #E3F4EA; color: #1E6B3F; }
+.btn { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; min-height: 34px; padding: 6px 8px; border-radius: var(--radius); font-size: 12px; line-height: 1.25; font-weight: 600; text-decoration: none; border: 1px solid var(--blue); }
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: #1850B0; }
+.btn-secondary { background: #fff; color: var(--blue); }
+.btn-secondary:hover { background: var(--blue-light); }
+
+/* ===== Summary cards: one line ===== */
+.summary-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.summary-card { padding: 10px 14px; min-width: 0; }
+.summary-label { color: var(--text-2); font-size: 12px; line-height: 1.3; }
+.summary-num { font-size: 22px; font-weight: 700; line-height: 1.25; }
+.summary-sub { font-size: 11px; color: var(--text-2); line-height: 1.3; }
+
+/* ===== Map + side panel ===== */
+.middle-row { display: flex; gap: 12px; align-items: flex-start; }
+.map-frame { flex: 1; min-width: 0; position: relative; overflow: hidden; height: max(440px, calc(100vh - 190px)); border: 1px solid var(--border); border-radius: var(--radius); background: #E6ECE4; }
+.map-frame svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-note { position: absolute; right: 8px; bottom: 8px; background: rgba(255,255,255,.92); padding: 3px 8px; border-radius: 4px; font-size: 11px; color: var(--text-2); }
+.side-col { width: var(--side-w); flex: none; display: flex; flex-direction: column; gap: 12px; }
+.side-col .card { padding: 12px; }
+.side-col .card-title { font-size: 13px; margin-bottom: 8px; }
+.actions { display: flex; flex-direction: column; gap: 8px; }
+
+.risk-bar { display: flex; height: 16px; border-radius: 6px; overflow: hidden; }
+.risk-bar .seg-high { background: var(--red); }
+.risk-bar .seg-medium { background: var(--orange); }
+.risk-bar .seg-low { background: var(--green); }
+.risk-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.risk-item .name { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+.risk-item .dot { width: 9px; height: 9px; border-radius: 2px; }
+.risk-item .meta { font-size: 11px; color: var(--text-2); margin-left: 15px; }
+.risk-note { margin-top: 10px; font-size: 11px; color: var(--text-2); line-height: 1.4; }
+
+/* ===== Chart: exposed settlements by Traditional Authority ===== */
+.chart { --label-w: 100px; position: relative; padding-top: 4px; }
+.chart-grid { position: absolute; left: var(--label-w); right: 0; top: 0; bottom: 56px; pointer-events: none; }
+.chart-grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: #E6EAF0; }
+.chart-row { display: grid; grid-template-columns: var(--label-w) 1fr; align-items: center; height: 38px; }
+.chart-label { padding-right: 12px; text-align: right; font-weight: 600; font-size: 13px; color: var(--text-nav); }
+.chart-track { position: relative; height: 26px; display: flex; }
+.seg { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; overflow: hidden; }
+.seg:first-child { border-radius: 4px 0 0 4px; }
+.seg:last-child { border-radius: 0 4px 4px 0; }
+.seg:only-child { border-radius: 4px; }
+.seg-high { background: var(--red); color: #fff; }
+.seg-medium { background: var(--orange); color: var(--text); }
+.seg-low { background: var(--green); color: var(--text); }
+.chart-axis { position: relative; margin-left: var(--label-w); height: 20px; margin-top: 4px; border-top: 1px solid var(--border); }
+.chart-axis span { position: absolute; top: 4px; transform: translateX(-50%); font-size: 12px; color: var(--text-2); }
+.chart-axis-title { text-align: center; font-size: 12px; color: var(--text-2); margin-top: 6px; }
+.chart-legend { display: flex; justify-content: center; gap: 16px; margin-top: 8px; font-size: 12px; color: var(--text-nav); }
+.chart-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+
+/* ===== Highlighted risk areas table ===== */
+.table-wrap { max-height: 360px; overflow: auto; }   /* change 360px to show more or fewer rows */
+table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); color: var(--text-2); font-size: 12px; font-weight: 600; padding: 8px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+tbody td { padding: 9px 8px; border-bottom: 1px solid #EEF1F6; }
+tbody tr:last-child td { border-bottom: 0; }
+td.name { font-weight: 500; }
+td .muted { color: var(--text-2); font-size: 12px; margin-left: 6px; }
+.table-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--text-2); }
+.empty { padding: 16px 0; color: var(--text-2); }
+
+/* ===== About dialog ===== */
+dialog { max-width: 560px; width: calc(100% - 32px); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; color: var(--text); }
+dialog::backdrop { background: rgba(20,33,61,.4); }
+dialog h2 { margin: 0 0 10px; font-size: 17px; }
+dialog h3 { margin: 16px 0 6px; font-size: 13px; }
+dialog p, dialog li { font-size: 13px; line-height: 1.5; color: var(--text-nav); margin: 0 0 6px; }
+dialog ul { margin: 0; padding-left: 18px; }
+.dialog-close { margin-top: 16px; width: auto; padding: 0 18px; }
+
+.toast { position: fixed; left: 50%; bottom: 44px; transform: translateX(-50%); background: var(--text); color: #fff; padding: 10px 16px; border-radius: var(--radius); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s ease; z-index: 60; }
+.toast.show { opacity: 1; }
+
+/* ===== Responsive ===== */
+@media (max-width: 900px) {
+  .middle-row { flex-direction: column; align-items: stretch; }
+  .map-frame { height: 60vh; min-height: 320px; flex: none; }
+  .side-col { width: 100%; }
+  .chart { --label-w: 80px; }
+}
+@media (max-width: 760px) { .summary-row { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 680px) { .app-name { font-size: 14px; } .app-sub { display: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .side-wrap, .toast { transition: none; } }
+
+/* ===== SHARED SHELL (identical on all four pages) ===== */
+:root { --topbar-h: 52px; }
+html, body { height: auto; margin: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; color: var(--text); background: var(--bg); }
+.app { display: flex; flex-direction: column; height: auto; min-height: 100vh; padding-top: var(--topbar-h); }
+.topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 2000; height: var(--topbar-h); flex: none; display: flex; align-items: center; gap: 14px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.icon-btn { background: none; border: 0; padding: 6px; display: flex; color: var(--text); border-radius: 6px; }
+.icon-btn:hover { background: var(--bg); }
+.brand { display: block; min-width: 0; line-height: 1.2; }
+.app-name { display: block; font-weight: 700; font-size: 16px; color: var(--blue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-sub { display: block; font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.demo-badge { margin-left: auto; flex: none; background: #FFF1E0; color: #8A4B00; font-weight: 600; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+.body-row { flex: 1; display: flex; align-items: stretch; min-width: 0; min-height: auto; }
+.side-wrap { flex: none; width: 212px; transition: width .2s ease; }
+.sidebar { position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); width: 100%; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--border); padding: 12px; transition: none; }
+.nav-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; margin-bottom: 4px; border: 0; border-radius: var(--radius); background: none; color: var(--text-nav); font: inherit; font-weight: 500; text-align: left; text-decoration: none; white-space: nowrap; overflow: hidden; cursor: pointer; }
+.nav-item:hover { background: var(--bg); }
+.nav-item.active { background: var(--blue-light); color: var(--blue); font-weight: 600; }
+.nav-item svg { flex: none; }
+.nav-about { margin-top: auto; margin-bottom: 0; border-top: 1px solid var(--border); padding-top: 14px; border-radius: 0; }
+.rail .side-wrap { width: 64px; }
+.rail .nav-item span { display: none; }
+.rail.menu-open .sidebar { position: fixed; top: var(--topbar-h); left: 0; width: 230px; z-index: 1500; box-shadow: 6px 0 24px rgba(20,33,61,.18); }
+.rail.menu-open .nav-item span { display: inline; }
+.scrim { display: none; position: fixed; inset: var(--topbar-h) 0 0 0; z-index: 1400; background: rgba(20,33,61,.35); }
+.rail.menu-open .scrim { display: block; }
+.main { flex: 1; min-width: 0; padding: 16px; }
+.footer { height: 28px; flex: none; display: flex; align-items: center; padding: 0 16px; background: var(--surface); border-top: 1px solid var(--border); font-size: 12px; color: var(--text-2); }
+.toast { z-index: 2100; }
+/* map control icons must not be stretched by the map-frame svg rule */
+.map-frame .ctrl-btn svg { position: static; inset: auto; width: 16px; height: 16px; }
+@media (max-width: 680px) { .app-name { font-size: 14px; } .app-sub { display: none; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <button class="icon-btn" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+    </button>
+    <div class="brand">
+      <span class="app-name">Phalombe Flood Risk &amp; Evacuation Support</span>
+      <span class="app-sub">Phalombe District, Malawi</span>
+    </div>
+    <span class="demo-badge" title="Flood-risk classes are a provisional proxy, not an official flood extent">PROVISIONAL DATA</span>
+  </header>
+
+  <div class="body-row">
+    <div class="side-wrap">
+      <nav class="sidebar" id="sidebar" aria-label="Main navigation">
+        <a class="nav-item active" href="index.html" title="Dashboard" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"></path></svg>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-item" href="flood-map.html" title="Flood Risk Map">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"></path></svg>
+          <span>Flood Risk Map</span>
+        </a>
+        <a class="nav-item" href="evacuation-centres.html" title="Evacuation Centres">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"></path></svg>
+          <span>Evacuation Centres</span>
+        </a>
+        <a class="nav-item" href="evacuation-planning.html" title="Evacuation Planning">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          <span>Evacuation Planning</span>
+        </a>
+        <button class="nav-item nav-about" id="about-btn" type="button" title="About the data">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+          <span>About the data</span>
+        </button>
+      </nav>
+    </div>
+    <div class="scrim" id="scrim"></div>
+
+    <main class="main" id="page-dashboard">
+
+      <!-- 1. Summary cards (filled from the data) -->
+      <section class="summary-row" id="summary-row" aria-label="Summary"></section>
+
+      <!-- 2. Map (sample picture until Leaflet is added) + side panel -->
+      <section class="middle-row">
+        <div class="map-frame" id="overview-map" role="img" aria-label="Placeholder overview map of Phalombe District">
+          <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="600" height="400" fill="#E6ECE4"></rect>
+            <path d="M20 20H580V380H20Z" fill="none" stroke="#8793A8" stroke-width="2" stroke-dasharray="8 5"></path>
+            <path d="M40 90C150 140 200 60 300 170S470 230 560 300" fill="none" stroke="#6FA8DC" stroke-width="5"></path>
+            <path d="M120 380C170 300 260 280 320 230" fill="none" stroke="#6FA8DC" stroke-width="3"></path>
+            <polygon points="90,120 260,150 300,230 170,270 100,210" fill="#D93025" fill-opacity="0.35" stroke="#D93025"></polygon>
+            <polygon points="300,200 450,230 520,310 380,330" fill="#F28C28" fill-opacity="0.35" stroke="#F28C28"></polygon>
+            <polygon points="380,60 540,80 560,170 420,150" fill="#2E9E5B" fill-opacity="0.3" stroke="#2E9E5B"></polygon>
+            <path d="M30 330L200 250L360 280L570 200" fill="none" stroke="#7A8294" stroke-width="2" stroke-dasharray="2 4"></path>
+            <g fill="#14213D" stroke="#fff" stroke-width="2">
+              <circle cx="150" cy="170" r="6"></circle><circle cx="220" cy="200" r="6"></circle>
+              <circle cx="330" cy="240" r="6"></circle><circle cx="430" cy="270" r="6"></circle>
+              <circle cx="470" cy="120" r="6"></circle><circle cx="250" cy="120" r="6"></circle>
+              <circle cx="120" cy="300" r="6"></circle>
+            </g>
+          </svg>
+          <div class="map-note">Placeholder picture: Leaflet map to be added</div>
+        </div>
+
+        <aside class="side-col">
+          <div class="card">
+            <h2 class="card-title">Flood-risk classes</h2>
+            <div class="risk-bar" id="risk-bar" role="img" aria-label="Villages by flood-risk class"></div>
+            <div class="risk-list" id="risk-list"></div>
+            <div class="risk-note">Provisional proxy, not an official flood extent.</div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Quick actions</h2>
+            <div class="actions">
+              <a class="btn btn-primary" href="flood-map.html">Open flood risk map</a>
+              <a class="btn btn-secondary" href="evacuation-centres.html">Browse evacuation centres</a>
+              <a class="btn btn-secondary" href="evacuation-planning.html">Plan an evacuation</a>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- 3. Chart: updates from the data -->
+      <section class="card" aria-label="Exposed settlements by Traditional Authority">
+        <div class="card-head">
+          <h2 class="card-title">Exposed settlements by Traditional Authority</h2>
+          <span class="card-sub">Count of villages per risk class</span>
+        </div>
+        <div id="ta-chart"></div>
+      </section>
+
+      <!-- 4. Highlighted risk areas -->
+      <section class="card" aria-label="Highlighted risk areas">
+        <div class="card-head">
+          <h2 class="card-title">Highlighted risk areas</h2>
+          <a class="link" href="flood-map.html">View all on map</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Settlement</th><th>Traditional Authority</th><th>Nearest centre</th><th>Risk</th></tr></thead>
+            <tbody id="areas-body"></tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span id="areas-count"></span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">University prototype, decision-support only, not for live emergency use.</footer>
+</div>
+
+<dialog id="about-dialog" aria-labelledby="about-title"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== Config =====
+   "local": read window.PHALOMBE_DATA (built into this page)
+   "api"  : later, fetch the same figures from the Flask API */
+const CONFIG = { SOURCE: "local", API_BASE: "/api" };
+const LEVELS = ["High", "Medium", "Low"];
+const COLORS = { High: "#D93025", Medium: "#F28C28", Low: "#2E9E5B" };
+
+/* ===== Turn the raw project data into dashboard figures ===== */
+function buildDashboard(d) {
+  const st = d.settlements.features.map(f => f.properties);
+  const centres = d.centres.features.map(f => f.properties);
+  const zones = d.flood_zones.features.map(f => f.properties);
+
+  const risk = {};
+  LEVELS.forEach(l => {
+    const z = zones.find(p => p.risk_class === l);
+    risk[l] = { villages: st.filter(p => p.risk_class === l).length, area: z ? z.area_km2 : null, method: z ? z.method : "" };
+  });
+
+  const taNames = [...new Set(st.map(p => p.ta))];
+  const byTA = taNames.map(name => {
+    const row = { name, High: 0, Medium: 0, Low: 0 };
+    st.filter(p => p.ta === name).forEach(p => { if (row[p.risk_class] !== undefined) row[p.risk_class]++; });
+    row.total = row.High + row.Medium + row.Low;
+    return row;
+  }).filter(r => r.total > 0).sort((a, b) => b.total - a.total);
+
+  const highlighted = st.filter(p => p.risk_class === "High")
+    .map(p => ({ name: p.name, ta: p.ta, km: p.nearest_centre_km, centre: p.nearest_centre }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const sources = new Set(d.sources || []);
+  Object.keys(d).forEach(k => { if (d[k] && d[k].features) d[k].features.forEach(f => f.properties.source && sources.add(f.properties.source)); });
+
+  return {
+    totals: {
+      settlements: st.length,
+      exposed: st.filter(p => p.in_risk_zone).length,
+      taCount: taNames.length,
+      centres: centres.length,
+      allSchools: centres.every(c => /school/i.test(c.type)),
+      centresExposed: centres.filter(c => c.status === "Potentially flood-exposed").length,
+      needVerification: centres.filter(c => c.status === "Requires verification").length,
+      verified: centres.filter(c => c.status === "Verified suitable").length
+    },
+    risk, byTA, highlighted,
+    meta: { generated: d.meta && d.meta.generated, method: d.meta && d.meta.hazard_method, sources: [...sources] }
+  };
+}
+
+/* ===== Data access: swap for Flask here, nothing else changes ===== */
+async function getDashboardData() {
+  if (CONFIG.SOURCE === "local") {
+    if (!window.PHALOMBE_DATA) throw new Error("PHALOMBE_DATA is missing");
+    return buildDashboard(window.PHALOMBE_DATA);
+  }
+  const res = await fetch(CONFIG.API_BASE + "/dashboard-summary");
+  if (!res.ok) throw new Error("Failed to load dashboard data");
+  return res.json();
+}
+
+/* ===== Helpers ===== */
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+const $ = id => document.getElementById(id);
+const n = v => Number(v).toLocaleString("en");
+let DATA = null;
+
+/* ===== Render: summary cards ===== */
+function renderSummary(d) {
+  const t = d.totals;
+  const pct = t.settlements ? Math.round(t.exposed / t.settlements * 100) : 0;
+  const cards = [
+    { label: "Mapped settlements", value: t.settlements, color: "#14213D",
+      sub: "Villages across " + t.taCount + " Traditional Authorities" },
+    { label: "Settlements in flood-risk zones", value: t.exposed, color: "#A5221A",
+      sub: pct + "% of villages: " + d.risk.High.villages + " high, " + d.risk.Medium.villages + " medium, " + d.risk.Low.villages + " low" },
+    { label: "Potential evacuation centres", value: t.centres, color: "#1D5FD1",
+      sub: (t.allSchools ? "Schools, " : "") + t.centresExposed + " of them potentially flood-exposed" },
+    { label: "Centres needing verification", value: t.needVerification, color: "#8A4B00",
+      sub: t.verified === 0 ? "None verified as safe yet" : t.verified + " verified suitable" }
+  ];
+  $("summary-row").innerHTML = cards.map(c => `
+    <div class="card summary-card">
+      <div class="summary-label">${esc(c.label)}</div>
+      <div class="summary-num" style="color:${c.color}">${n(c.value)}</div>
+      <div class="summary-sub">${esc(c.sub)}</div>
+    </div>`).join("");
+}
+
+/* ===== Render: risk classes (side panel) ===== */
+function renderRisk(d) {
+  $("risk-bar").innerHTML = LEVELS.map(l =>
+    `<div class="seg-${l.toLowerCase()}" style="flex:${d.risk[l].villages}" title="${l}: ${d.risk[l].villages} villages"></div>`).join("");
+  $("risk-list").innerHTML = LEVELS.map(l => {
+    const r = d.risk[l];
+    return `<div class="risk-item">
+      <div class="name"><span class="dot" style="background:${COLORS[l]}"></span>${l}</div>
+      <div class="meta">${n(r.villages)} villages${r.area != null ? " &middot; " + r.area + " km&sup2;" : ""}</div>
+    </div>`;
+  }).join("");
+}
+
+/* ===== Render: stacked bar chart, drawn entirely from the data ===== */
+function niceStep(max) {
+  const raw = Math.max(max, 1) / 7;
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  return [1, 2, 5, 10].map(m => m * pow).find(s => s >= raw);
+}
+function renderChart(d) {
+  const box = $("ta-chart");
+  if (!d.byTA.length) { box.innerHTML = '<div class="empty">No settlements in flood-risk zones.</div>'; return; }
+  const max = Math.max(...d.byTA.map(r => r.total));
+  const step = niceStep(max);
+  const axisMax = Math.ceil(max / step) * step;
+  const ticks = [];
+  for (let v = 0; v <= axisMax; v += step) ticks.push(v);
+  const pos = v => (v / axisMax * 100) + "%";
+
+  const rows = d.byTA.map(r => {
+    const segs = LEVELS.filter(l => r[l] > 0).map(l =>
+      `<div class="seg seg-${l.toLowerCase()}" style="width:${pos(r[l])}" title="${esc(r.name)}: ${r[l]} ${l.toLowerCase()}"></div>`).join("");
+    return `<div class="chart-row" role="img" aria-label="${esc(r.name)}: ${r.High} high, ${r.Medium} medium, ${r.Low} low">
+      <div class="chart-label">${esc(r.name)}</div><div class="chart-track">${segs}</div></div>`;
+  }).join("");
+
+  box.innerHTML = `<div class="chart">
+      <div class="chart-grid">${ticks.map(v => `<i style="left:${pos(v)}"></i>`).join("")}</div>
+      ${rows}
+      <div class="chart-axis">${ticks.map(v => `<span style="left:${pos(v)}">${v}</span>`).join("")}</div>
+      <div class="chart-axis-title">Villages in risk zones</div>
+      <div class="chart-legend">${LEVELS.map(l => `<span><i style="background:${COLORS[l]}"></i>${l}</span>`).join("")}</div>
+    </div>`;
+}
+
+/* ===== Render: highlighted risk areas table ===== */
+function renderAreas(d) {
+  const rows = d.highlighted;
+  $("areas-body").innerHTML = rows.length ? rows.map(a => `
+    <tr>
+      <td class="name">${esc(a.name)}</td>
+      <td>${esc(a.ta)}</td>
+      <td>${a.km != null ? Number(a.km).toFixed(1) + " km" : "&mdash;"}${a.centre ? `<span class="muted">${esc(a.centre)}</span>` : ""}</td>
+      <td><span class="badge badge-high">High risk</span></td>
+    </tr>`).join("") : '<tr><td colspan="4" class="empty">No high-risk settlements found.</td></tr>';
+  $("areas-count").textContent = rows.length + " high-risk settlements: scroll the table to see them all (nearest centre as recorded in the data)";
+}
+
+/* ===== About the data dialog (text comes from the data's own metadata) ===== */
+function openAbout() {
+  const d = DATA, dlg = $("about-dialog");
+  let html = '<h2 id="about-title">About the data</h2>';
+  if (d) {
+    html += '<h3>How flood-risk zones were made</h3>' +
+      '<p>' + esc(d.meta.method || "Method not recorded.") + '</p><ul>' +
+      LEVELS.map(l => `<li><b>${l}:</b> ${esc(d.risk[l].method || "")}${d.risk[l].area != null ? " (" + d.risk[l].area + " km&sup2;)" : ""}</li>`).join("") + '</ul>' +
+      '<h3>Please note</h3>' +
+      '<p>The risk classes are a provisional proxy for exposure to rivers and Lake Chilwa. They are not an official flood extent. No evacuation centre has been field-verified as suitable, so every centre needs checking before it is relied on.</p>' +
+      '<h3>Sources</h3><ul>' + d.meta.sources.map(s => `<li>${esc(s)}</li>`).join("") + '</ul>' +
+      (d.meta.generated ? `<h3>Data generated</h3><p>${esc(d.meta.generated)}</p>` : "");
+  } else {
+    html += '<p>The data file has not been loaded.</p>';
+  }
+  html += '<button class="btn btn-primary dialog-close" id="about-close">Close</button>';
+  dlg.innerHTML = html;
+  $("about-close").addEventListener("click", () => dlg.close());
+  setMenuOpen(false);
+  dlg.showModal();
+}
+$("about-btn").addEventListener("click", openAbout);
+$("about-dialog").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+/* ===== Menu behaviour =====
+   Wide screens (over 1280px): sidebar is open; the menu button shrinks it to icons.
+   Narrower screens: sidebar is an icon rail; the menu button opens the full list on top. */
+const app = $("app"), menuBtn = $("menu-toggle");
+const WIDE = window.matchMedia("(min-width: 1281px)");
+function setMenuOpen(open) {
+  app.classList.toggle("menu-open", open);
+  menuBtn.setAttribute("aria-expanded", String(open));
+  menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+}
+function applyLayout() { app.classList.toggle("rail", !WIDE.matches); setMenuOpen(false); }
+menuBtn.addEventListener("click", () => {
+  if (WIDE.matches) app.classList.toggle("rail");
+  else setMenuOpen(!app.classList.contains("menu-open"));
+});
+$("scrim").addEventListener("click", () => setMenuOpen(false));
+document.addEventListener("keydown", e => { if (e.key === "Escape") setMenuOpen(false); });
+WIDE.addEventListener("change", applyLayout);
+applyLayout();
+
+/* ===== Toast ===== */
+let toastTimer;
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+/* ===== Init ===== */
+(async function init() {
+  try {
+    DATA = await getDashboardData();
+    renderSummary(DATA);
+    renderRisk(DATA);
+    renderChart(DATA);
+    renderAreas(DATA);
+  } catch (err) {
+    console.error(err);
+    $("summary-row").innerHTML = '<div class="card" style="grid-column:1/-1">Could not load the project data. Please reload the page.</div>';
+    showToast("Could not load the project data");
+  }
+})();
+</script>
+</body>
+</html>

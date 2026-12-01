@@ -1,0 +1,11 @@
+topic,limitation
+interpretation,"Relative terrain susceptibility only; not observed flood extent, inundation, depth, probability, return period, or real-time conditions."
+classification,"Five Jenks classes collapsed to Low (Very Low + Low), Medium (Moderate), and High (High + Very High). Thresholds and weights are in model_metadata.json."
+missing_factors,Rainfall and soil were unavailable and omitted at their original weights; score range is reduced and weights were not renormalised.
+hydrography,"Overpass returned HTTP 406 for all queried layers. Drainage proximity relies on DEM-derived channels; roads, waterways and facility candidates were not acquired in this run."
+validation,No credible event footprint was available. Sanity checks and weight sensitivity are not event validation.
+dem,Copernicus GLO-30 is a DSM and can include canopy/buildings; vertical errors matter on very flat terrain.
+boundaries,geoBoundaries ADM3 supplied administrative areas; not confirmed against current official TA survey data.
+settlements,Existing 126 mapped settlement points are not a census or a complete settlement inventory; no population raster was processed.
+evacuation,No sourced public-facility point layer was available. Do not infer candidate or safe evacuation sites from this model.
+uncertainty,30 Monte Carlo weight perturbations were run (sigma 0.25); stability does not establish real-world accuracy.

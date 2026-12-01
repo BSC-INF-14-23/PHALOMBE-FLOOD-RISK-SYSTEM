@@ -1,0 +1,5 @@
+sample_id,settlement_name,sample_settlement_risk_label,data_status,source,flood_zone_id,zone_name,flood_zone_risk_level,exposure_status
+S001,Sample Settlement A,High,SYNTHETIC,SYNTHETIC DEMONSTRATION DATA - NOT REAL PHALOMBE DATA,F001,Sample High Risk Zone,High,Intersects mapped sample flood zone
+S002,Sample Settlement B,Medium,SYNTHETIC,SYNTHETIC DEMONSTRATION DATA - NOT REAL PHALOMBE DATA,F002,Sample Medium Risk Zone,Medium,Intersects mapped sample flood zone
+S003,Sample Settlement C,Low,SYNTHETIC,SYNTHETIC DEMONSTRATION DATA - NOT REAL PHALOMBE DATA,F003,Sample Low Risk Zone,Low,Intersects mapped sample flood zone
+S004,Sample Settlement D,Unknown,SYNTHETIC,SYNTHETIC DEMONSTRATION DATA - NOT REAL PHALOMBE DATA,,,,No intersection with mapped sample flood zones
