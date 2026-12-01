@@ -37,3 +37,6 @@ Thumbs.db
 # Temporary outputs
 analysis/**/results/*.tmp
 
+
+# Local PowerShell cache
+Microsoft/
